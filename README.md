@@ -12,7 +12,7 @@ No public release is available yet.
 ## Planned Community Edition
 
 - Free for private and commercial use
-- Up to three managed logical devices
+- Up to five managed logical devices
 - Local energy management
 - German and English user interface
 - No mandatory product telemetry
