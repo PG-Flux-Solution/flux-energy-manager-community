@@ -1,0 +1,37 @@
+﻿# Local environment
+.env
+.env.*
+!.env.example
+.venv/
+venv/
+__pycache__/
+*.pyc
+
+# Development tools
+.vscode/
+.idea/
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Internal materials
+internal/
+private/
+dist/
+build/
+artifacts/
+evidence/
+logs/
+backups/
+*.log
+*.zip
+
+# Credentials
+secrets.yaml
+*.pem
+*.key
+credentials.json
+
+# Operating system
+Thumbs.db
+.DS_Store
