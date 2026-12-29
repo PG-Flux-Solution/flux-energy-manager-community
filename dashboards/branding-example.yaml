@@ -1,0 +1,28 @@
+title: Flux Energy Manager
+views:
+  - title: Energy overview
+    path: flux-overview
+    icon: mdi:lightning-bolt
+    cards:
+      - type: picture
+        image: /local/flux-energy-manager/icon.png
+        alt_text: Flux Energy Manager
+        tap_action:
+          action: none
+        hold_action:
+          action: none
+      - type: markdown
+        content: |
+          ## Flux Energy Manager
+          **Flux Energy Manager – Intelligent. Universal. Local.**
+
+          Smart Energy Management for Home Assistant
+      - type: entities
+        title: Grid and energy
+        show_header_toggle: false
+        entities:
+          # Replace both sample IDs with existing read-only sensors before importing.
+          - entity: sensor.replace_with_grid_power
+            name: Grid power
+          - entity: sensor.replace_with_import_meter
+            name: Import meter

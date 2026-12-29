@@ -1,0 +1,949 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Set up Flux Energy Manager",
+        "menu_options": {
+          "guided_grid": "Simple setup",
+          "expert_setup": "Expert setup"
+        }
+      },
+      "expert_setup": {
+        "title": "Connect energy sensors",
+        "description": "Select read-only energy sources.",
+        "data": {
+          "grid": "Grid power (W, positive import)",
+          "energy": "Cumulative grid import meter (kWh)",
+          "export_energy": "Cumulative grid export meter (kWh, optional)",
+          "forecast": "Current quarter forecast (kW)",
+          "target": "Grid target (kW)"
+        }
+      },
+      "guided_grid": {
+        "title": "Grid and meters",
+        "description": "Step 1 of 3. Check all suggestions. During import, grid power must be positive. During export, it must be negative. Compare readings in both operating states before confirming.",
+        "data": {
+          "grid": "Grid power (W)",
+          "energy": "Grid import counter (kWh)",
+          "export_energy": "Grid export counter (kWh, optional)",
+          "confirm_grid": "I confirm the meter assignments and the grid power sign"
+        }
+      },
+      "guided_pv": {
+        "title": "Solar and household consumption",
+        "description": "Step 2 of 3. Enable this step if you have solar PV. Confirm the sensor roles before saving changes.",
+        "data": {
+          "pv_enabled": "Use solar PV readings",
+          "pv_power_entity": "Solar generation (W)",
+          "house_power_entity": "Household consumption (W, optional)",
+          "confirm_pv": "I confirm the selected PV and consumption sensors"
+        }
+      },
+      "guided_battery": {
+        "title": "Battery storage",
+        "description": "Step 3 of 3. Optional. If enabled, enter the battery capacity and verify which sign indicates charging. Submit to save the setup.",
+        "data": {
+          "battery_enabled": "Use battery readings",
+          "battery_soc_entity": "Battery charge level (%)",
+          "battery_power_entity": "Battery power (W)",
+          "battery_capacity_kwh": "Battery capacity (kWh)",
+          "battery_positive_is_charging": "Positive battery power means charging",
+          "confirm_battery": "I confirm the battery sensors and sign convention"
+        }
+      }
+    },
+    "error": {
+      "same_energy_meter": "Select a different entity for export.",
+      "grid_in_use": "This grid sensor is already assigned to another Flux entry.",
+      "sensor_required": "Select a sensor.",
+      "invalid_sensor": "The sensor is unavailable or has an incompatible value, unit, or class.",
+      "sensor_role_conflict": "Use a separate sensor for this role.",
+      "confirm_grid_sign": "Confirm the meter assignments and grid power sign.",
+      "confirm_pv_roles": "Confirm the selected sensor roles.",
+      "confirm_battery_sign": "Confirm the battery sensors and sign convention.",
+      "invalid_capacity": "Enter the battery capacity between 0.1 and 500 kWh."
+    },
+    "abort": {
+      "already_configured": "Already configured"
+    }
+  },
+  "selector": {
+    "device_type": {
+      "options": {
+        "generic": "Generic appliance",
+        "washer": "Washing machine",
+        "dryer": "Tumble dryer",
+        "dishwasher": "Dishwasher",
+        "boiler": "Boiler"
+      }
+    },
+    "interface_mode": {
+      "options": {
+        "simple": "Simple",
+        "expert": "Expert"
+      }
+    },
+    "device_source": {
+      "options": {
+        "ha_entity": "Home Assistant entities",
+        "modbus_tcp": "Modbus TCP",
+        "modbus_rtu": "Modbus RTU",
+        "mqtt": "MQTT"
+      }
+    },
+    "optimization_strategy": {
+      "options": {
+        "balanced": "Balanced",
+        "pv_priority": "Minimize grid import",
+        "peak_priority": "Limit monthly peak increase"
+      }
+    },
+    "planning_backend": {
+      "options": {
+        "heuristic": "Standard (heuristic)",
+        "milp": "Mathematical (MILP, experimental and disabled)"
+      }
+    },
+    "grid_rulebook": {
+      "options": {
+        "manual": "Manual tariff",
+        "austria_2027": "Austria 2027"
+      }
+    },
+    "grid_connection": {
+      "options": {
+        "metered": "Demand metered",
+        "legacy_unmetered": "Previously flat billed",
+        "small_metered": "Metered small connection",
+        "small_unmetered": "Unmetered small connection",
+        "interruptible": "Previously interruptible"
+      }
+    },
+    "grid_price_source": {
+      "options": {
+        "legacy": "Existing individual prices",
+        "manual": "Manual prices",
+        "draft": "Draft simulation",
+        "published": "Published source with legal reference"
+      }
+    },
+    "mobile_language": {
+      "options": {
+        "de": "German",
+        "en": "English"
+      }
+    },
+    "device_category": {
+      "options": {
+        "household": "Household appliances",
+        "heating": "Heating",
+        "climate": "Climate control",
+        "hot_water": "Water heating",
+        "electromobility": "Electromobility",
+        "pool": "Pool equipment",
+        "other": "Other consumers"
+      }
+    },
+    "profile_review_action": {
+      "options": {
+        "save": "Save",
+        "back": "Back"
+      }
+    },
+    "profile_draft_action": {
+      "options": {
+        "continue": "Continue",
+        "back": "Back"
+      }
+    },
+    "profile_identity": {
+      "options": {
+        "new": "Confirm a new consumer"
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "data_quality": {
+        "state": {
+          "initializing": "Preparing measurement",
+          "valid": "Measurement data valid",
+          "invalid_data": "Measurement data currently unusable"
+        },
+        "state_attributes": {
+          "quarter_measurement": {
+            "name": "Measurement method",
+            "state": {
+              "conservative_upper_envelope": "Conservative estimate"
+            }
+          },
+          "import_counter_resolution_status": {
+            "name": "Meter resolution",
+            "state": {
+              "configured": "Resolution configured",
+              "unknown": "Resolution unknown"
+            }
+          }
+        }
+      },
+      "precision_export": {
+        "name": "Flux quarter-hour grid export"
+      },
+      "precision_last_completed": {
+        "name": "Flux last completed quarter-hour grid import"
+      }
+    }
+  },
+  "options": {
+    "abort": {
+      "device_missing": "This device profile has already been removed.",
+      "grid_in_use": "This grid sensor is already assigned to another Flux entry.",
+      "options_changed": "Settings changed in another dialog. Reopen this step.",
+      "invalid_mobile_policy": "Check the device selection, intervals and quiet hours.",
+      "invalid_grid_tariff": "Check price values, validity dates, source, historical evidence and the time zone (Europe/Vienna for Austria).",
+      "quota_unresolved": "The license inventory is unresolved. Check the device assignments and inventory records."
+    },
+    "step": {
+      "init": {
+        "title": "Device manager",
+        "menu_options": {
+          "device_management": "Device management",
+          "energy_system": "Energy system & storage",
+          "planning_options": "Planning & optimization",
+          "tariff_options": "Tariffs & costs",
+          "measurement_diagnostics": "Measurement & diagnostics",
+          "mobile_notifications": "Mobile recommendations",
+          "general_settings": "General settings"
+        }
+      },
+      "add": {
+        "title": "Add device",
+        "data": {
+          "name": "Device name",
+          "watts": "Power (W)",
+          "minutes": "Duration (minutes)",
+          "priority": "Priority (1 = highest)",
+          "power_sensor": "Power sensor (W)",
+          "status_sensor": "Status sensor (optional)",
+          "category": "Device category",
+          "device_type": "Device type",
+          "temperature_sensor": "Water temperature sensor",
+          "mode_sensor": "Operating mode entity (optional)",
+          "target_temperature": "Target temperature (°C)",
+          "summer_watts": "Summer: power (W)",
+          "summer_minutes": "Summer: runtime (minutes)",
+          "winter_watts": "Winter: power (W)",
+          "winter_minutes": "Winter: runtime (minutes)",
+          "source": "Device source",
+          "availability_sensor": "Availability binary sensor (optional, on = available)",
+          "max_age_s": "Maximum measurement age (seconds)",
+          "status_values": "Allowed status values (optional)",
+          "idle_status_values": "Status values that mean idle (optional)",
+          "mode_values": "Allowed operating modes (optional)",
+          "control_entity": "Existing switch to check (optional, read-only)",
+          "feedback_sensor": "Switch feedback sensor (optional, on/off)"
+        },
+        "data_description": {
+          "source": "Select entities already configured in the corresponding Home Assistant integration. Flux only reads their states. MQTT readings require the device_sample attribute with a device timestamp and a matching value.",
+          "status_values": "Enter exact sensor values separated by commas.",
+          "idle_status_values": "Enter exact idle values separated by commas. For generic devices with a status sensor, this is required for an idle recommendation.",
+          "mode_values": "Enter exact mode values separated by commas.",
+          "control_entity": "Specify switch and independent feedback from the same Home Assistant device. Flux never sends a command."
+        }
+      },
+      "edit_profile": {
+        "title": "Edit device",
+        "data": {
+          "name": "Device name",
+          "watts": "Power (W)",
+          "minutes": "Duration (minutes)",
+          "priority": "Priority (1 = highest)",
+          "power_sensor": "Power sensor (W)",
+          "status_sensor": "Status sensor (optional)",
+          "category": "Device category",
+          "device_type": "Device type",
+          "temperature_sensor": "Water temperature sensor",
+          "mode_sensor": "Operating mode entity (optional)",
+          "target_temperature": "Target temperature (°C)",
+          "summer_watts": "Summer: power (W)",
+          "summer_minutes": "Summer: runtime (minutes)",
+          "winter_watts": "Winter: power (W)",
+          "winter_minutes": "Winter: runtime (minutes)",
+          "source": "Device source",
+          "availability_sensor": "Availability binary sensor (optional, on = available)",
+          "max_age_s": "Maximum measurement age (seconds)",
+          "status_values": "Allowed status values (optional)",
+          "idle_status_values": "Status values that mean idle (optional)",
+          "mode_values": "Allowed operating modes (optional)",
+          "control_entity": "Existing switch to check (optional, read-only)",
+          "feedback_sensor": "Switch feedback sensor (optional, on/off)"
+        },
+        "data_description": {
+          "source": "Select entities already configured in the corresponding Home Assistant integration. Flux only reads their states. MQTT readings require the device_sample attribute with a device timestamp and a matching value.",
+          "status_values": "Enter exact sensor values separated by commas.",
+          "idle_status_values": "Enter exact idle values separated by commas. For generic devices with a status sensor, this is required for an idle recommendation.",
+          "mode_values": "Enter exact mode values separated by commas.",
+          "control_entity": "Specify switch and independent feedback from the same Home Assistant device. Flux never sends a command."
+        }
+      },
+      "edit": {
+        "title": "Select device",
+        "data": {
+          "device": "Device"
+        }
+      },
+      "remove": {
+        "title": "Remove device",
+        "data": {
+          "device": "Device"
+        }
+      },
+      "pv": {
+        "title": "Solar PV",
+        "data": {
+          "pv_enabled": "Enable solar PV",
+          "pv_power_entity": "PV power sensor (W)",
+          "house_power_entity": "House power sensor (W)"
+        }
+      },
+      "pv_forecast": {
+        "title": "PV forecast",
+        "data": {
+          "forecast_enabled": "Enable Forecast.Solar",
+          "forecast_config_entry": "Forecast.Solar configuration entry ID"
+        }
+      },
+      "battery": {
+        "title": "Battery storage",
+        "data": {
+          "battery_enabled": "Enable battery",
+          "battery_soc_entity": "Battery state of charge (%)",
+          "battery_power_entity": "Battery signed power (W)",
+          "battery_capacity_kwh": "Battery capacity (kWh)",
+          "battery_reserve_pct": "Planning reserve (%)",
+          "battery_positive_is_charging": "Positive power means charging"
+        }
+      },
+      "precision": {
+        "title": "Precision measurement",
+        "data": {
+          "precision_display": "Display precision measurements",
+          "precision_planning": "Use precision measurements for planning",
+          "precision_cost_cutover": "Cost cutover (UTC, optional)",
+          "precision_demand_eur_per_kw": "Demand charge (EUR/kW per month, optional)"
+        },
+        "data_description": {
+          "precision_display": "Uses validated precision data for quarter-hour and monthly displays. Off by default. Planning and approvals continue to use their existing inputs.",
+          "precision_cost_cutover": "UTC quarter boundary, for example 2026-08-01T00:00:00Z. The preview is displayed alongside the existing costs.",
+          "precision_planning": "Off by default. Without a verified budget, recommendations are informational and cannot be confirmed in the portal.",
+          "precision_demand_eur_per_kw": "The preview calculates the charge for completed months with full measurement coverage."
+        }
+      },
+      "optimization": {
+        "title": "Optimization strategy",
+        "data": {
+          "optimization_strategy": "Optimization strategy (future planning)",
+          "optimization_reserve_w": "Safety reserve (W)",
+          "washer_power_entity": "Washer power sensor (cycle detection, optional)",
+          "boiler_mode_entity": "Boiler mode sensor (optional)",
+          "grid_limit_kw": "Quarter-hour grid limit (kW)",
+          "planning_horizon_hours": "Planning horizon (hours)",
+          "planning_backend": "Planning backend",
+          "approval_simulation": "Enable approval simulation for administrators"
+        },
+        "data_description": {
+          "planning_backend": "MILP remains disabled until the solver is qualified for Home Assistant OS. The standard planner stays active.",
+          "approval_simulation": "Adds an authenticated simulation panel. Confirming a simulation cannot start a device."
+        }
+      },
+      "tariffs": {
+        "title": "Electricity tariffs",
+        "data": {
+          "energy_ct": "Energy price (ct/kWh)",
+          "energy_fixed_month": "Energy base charge (EUR/month)",
+          "grid_ct": "Grid tariff (ct/kWh)",
+          "grid_summer_ct": "Summer reduced grid tariff (ct/kWh)",
+          "grid_fixed_year": "Grid base charge (EUR/year)",
+          "meter_year": "Metering fee (EUR/year)",
+          "electricity_tax_ct": "Electricity tax (ct/kWh)",
+          "renewables_ct": "Renewable levy (ct/kWh)",
+          "loss_contribution_ct": "Grid loss contribution (ct/kWh)",
+          "renewables_fixed_year": "Renewable fixed charge (EUR/year)",
+          "renewables_grid_fixed_year": "Renewable grid fixed charge (EUR/year)",
+          "export_ct": "Feed-in price (ct/kWh)",
+          "export_vat_factor": "Feed-in VAT factor",
+          "export_fixed_month": "Feed-in fixed charge (EUR/month)",
+          "export_fee_from": "Feed-in fee effective date (YYYY-MM-DD)",
+          "export_fee_month": "Feed-in fee (EUR/month)",
+          "vat_pct": "VAT (%)"
+        }
+      },
+      "meters": {
+        "title": "Energy meters",
+        "description": "Select separate cumulative kWh counters. Grid power must be positive during import and negative during export.",
+        "data": {
+          "import_energy_entity": "Cumulative grid import meter (kWh)",
+          "import_energy_resolution_kwh": "Reported import counter step (kWh, optional)",
+          "export_energy_entity": "Cumulative grid export meter (kWh, optional)"
+        },
+        "data_description": {
+          "import_energy_resolution_kwh": "Enter the step of the reported meter reading, for example 0.1 kWh, and check it when changing meters. Use the documented source resolution. Without it, lack of counter progress can block recommendations. A supported quarter close remains an estimate."
+        }
+      },
+      "guided_grid": {
+        "title": "Grid and meters",
+        "description": "Step 1 of 3. Check all suggestions. During import, grid power must be positive. During export, it must be negative. Compare readings in both operating states before confirming.",
+        "data": {
+          "grid": "Grid power (W)",
+          "energy": "Grid import counter (kWh)",
+          "export_energy": "Grid export counter (kWh, optional)",
+          "confirm_grid": "I confirm the meter assignments and the grid power sign"
+        }
+      },
+      "guided_pv": {
+        "title": "Solar and household consumption",
+        "description": "Step 2 of 3. Enable this step if you have solar PV. Confirm the sensor roles before saving changes.",
+        "data": {
+          "pv_enabled": "Use solar PV readings",
+          "pv_power_entity": "Solar generation (W)",
+          "house_power_entity": "Household consumption (W, optional)",
+          "confirm_pv": "I confirm the selected PV and consumption sensors"
+        }
+      },
+      "guided_battery": {
+        "title": "Battery storage",
+        "description": "Step 3 of 3. Optional. If enabled, enter the battery capacity and verify which sign indicates charging. Submit to save the setup.",
+        "data": {
+          "battery_enabled": "Use battery readings",
+          "battery_soc_entity": "Battery charge level (%)",
+          "battery_power_entity": "Battery power (W)",
+          "battery_capacity_kwh": "Battery capacity (kWh)",
+          "battery_positive_is_charging": "Positive battery power means charging",
+          "confirm_battery": "I confirm the battery sensors and sign convention"
+        }
+      },
+      "interface_mode": {
+        "title": "Configuration mode",
+        "description": "Switching modes keeps your settings. Reopen Configure after saving.",
+        "data": {
+          "interface_mode": "Mode"
+        }
+      },
+      "precision_monthly_coverage_available": {
+        "title": "Coverage of completed quarter-hours",
+        "description": "In the last published report from the current-month sensor, {measured} of {elapsed} completed quarter-hours were measured.\n\nEstimates and future quarter-hours do not count as measured intervals."
+      },
+      "precision_monthly_coverage_no_completed_quarters": {
+        "title": "No completed quarter-hours yet",
+        "description": "The published report contains no completed quarter-hours for this monthly period yet."
+      },
+      "precision_monthly_coverage_unavailable": {
+        "title": "Monthly coverage unavailable",
+        "description": "No usable coverage information is available in the last published report from the current-month sensor."
+      },
+      "precision_previous_monthly_coverage_available": {
+        "title": "Coverage of the completed month",
+        "description": "In the last published report from the previous-month sensor, {measured} of {expected} expected quarter-hours were measured.\n\nEstimates do not count as measured intervals."
+      },
+      "precision_previous_monthly_coverage_unavailable": {
+        "title": "Historical monthly coverage unavailable",
+        "description": "No usable coverage information is available in the last published report from the previous-month sensor."
+      },
+      "monthly_forecast_quality_internal_provisional": {
+        "title": "Provisional monthly peak forecast",
+        "description": "The forecast is based on a still limited historical data set.\n\nThis view describes the last published forecast report. A forecast is neither a guaranteed upper limit nor permission to start a device."
+      },
+      "monthly_forecast_quality_internal_estimated": {
+        "title": "Estimated monthly peak forecast",
+        "description": "The forecast is based on historical grid import measurements.\n\nThis view describes the last published forecast report. A forecast is neither a guaranteed upper limit nor permission to start a device."
+      },
+      "monthly_forecast_quality_precision_provisional": {
+        "title": "Provisional Precision forecast",
+        "description": "The forecast uses historical measurements selected according to their measurement quality. The available data set is still limited.\n\nThis view describes the last published forecast report. A forecast is neither a guaranteed upper limit nor permission to start a device."
+      },
+      "monthly_forecast_quality_precision_estimated": {
+        "title": "Estimated Precision forecast",
+        "description": "The forecast uses historical measurements selected according to their measurement quality.\n\nThis view describes the last published forecast report. A forecast is neither a guaranteed upper limit nor permission to start a device."
+      },
+      "monthly_forecast_quality_unavailable": {
+        "title": "No usable forecast available",
+        "description": "No usable published forecast report is currently available.\n\nThis view describes the last published forecast report. A forecast is neither a guaranteed upper limit nor permission to start a device."
+      },
+      "precision_budget_quality_proven_as_of_clear": {
+        "title": "Remaining budget quality",
+        "description": "Budget quality: A supported remaining budget is available for the published calculation snapshot.\n\nReservation status: No blocking reservation was identified in the published reservation status.\n\nThis view describes the last published report. It confirms neither the currently available budget nor permission to start a device."
+      },
+      "precision_budget_quality_heuristic_clear": {
+        "title": "Remaining budget quality",
+        "description": "Budget quality: The remaining budget is based on an estimate. A supported budget is not available.\n\nReservation status: No blocking reservation was identified in the published reservation status.\n\nThis view describes the last published report. It confirms neither the currently available budget nor permission to start a device."
+      },
+      "precision_budget_quality_heuristic_unknown": {
+        "title": "Remaining budget quality",
+        "description": "Budget quality: The remaining budget is based on an estimate. A supported budget is not available.\n\nReservation status: The reservation status could not be reliably established.\n\nThis view describes the last published report. It confirms neither the currently available budget nor permission to start a device."
+      },
+      "precision_budget_quality_blocked_blocked": {
+        "title": "Remaining budget quality",
+        "description": "Budget quality: No usable remaining budget is available due to the published reservation status.\n\nReservation status: The published reservation status indicates a block.\n\nThis view describes the last published report. It confirms neither the currently available budget nor permission to start a device."
+      },
+      "precision_budget_quality_unknown_clear": {
+        "title": "Remaining budget quality",
+        "description": "Budget quality: No usable budget information is available for the published calculation snapshot.\n\nReservation status: No blocking reservation was identified in the published reservation status.\n\nThis view describes the last published report. It confirms neither the currently available budget nor permission to start a device."
+      },
+      "precision_budget_quality_unknown_blocked": {
+        "title": "Remaining budget quality",
+        "description": "Budget quality: No usable budget information is available for the published calculation snapshot.\n\nReservation status: The published reservation status indicates a block.\n\nThis view describes the last published report. It confirms neither the currently available budget nor permission to start a device."
+      },
+      "precision_budget_quality_unknown_unknown": {
+        "title": "Remaining budget quality",
+        "description": "Budget quality: No usable budget information is available for the published calculation snapshot.\n\nReservation status: The reservation status could not be reliably established.\n\nThis view describes the last published report. It confirms neither the currently available budget nor permission to start a device."
+      },
+      "precision_budget_quality_unavailable": {
+        "title": "Budget information unavailable",
+        "description": "No usable published Precision budget information is available.\n\nThis view describes the last published report. It confirms neither the currently available budget nor permission to start a device."
+      },
+      "precision_monthly_peak_quality_authoritative_incomplete": {
+        "title": "Monthly peak evidence",
+        "description": "The following information refers to the last published report from the previous-month sensor.\n\nPeak measurement evidence: Derived from meter readings with authoritative measurement evidence.\n\nMonthly measurement completeness: Complete measurement evidence is not available for the completed month.\n\nAuthoritative measurement evidence: Complete authoritative measurement evidence is not available for the entire completed month.\n\nThis information describes technical measurement quality. It does not confirm an actual grid operator bill."
+      },
+      "precision_monthly_peak_quality_authoritative_complete": {
+        "title": "Monthly peak evidence",
+        "description": "The following information refers to the last published report from the previous-month sensor.\n\nPeak measurement evidence: Derived from meter readings with authoritative measurement evidence.\n\nMonthly measurement completeness: Complete measurement data is available for all quarter-hours of the completed month.\n\nAuthoritative measurement evidence: Complete authoritative measurement evidence is not available for the entire completed month.\n\nThis information describes technical measurement quality. It does not confirm an actual grid operator bill."
+      },
+      "precision_monthly_peak_quality_authoritative_full_evidence": {
+        "title": "Monthly peak evidence",
+        "description": "The following information refers to the last published report from the previous-month sensor.\n\nPeak measurement evidence: Derived from meter readings with authoritative measurement evidence.\n\nMonthly measurement completeness: Complete measurement data is available for all quarter-hours of the completed month.\n\nAuthoritative measurement evidence: Authoritative measurement evidence is available for the entire completed month.\n\nThis information describes technical measurement quality. It does not confirm an actual grid operator bill."
+      },
+      "precision_monthly_peak_quality_counter_complete_incomplete": {
+        "title": "Monthly peak evidence",
+        "description": "The following information refers to the last published report from the previous-month sensor.\n\nPeak measurement evidence: Derived from meter readings.\n\nMonthly measurement completeness: Complete measurement evidence is not available for the completed month.\n\nAuthoritative measurement evidence: Complete authoritative measurement evidence is not available for the entire completed month.\n\nThis information describes technical measurement quality. It does not confirm an actual grid operator bill."
+      },
+      "precision_monthly_peak_quality_counter_complete_complete": {
+        "title": "Monthly peak evidence",
+        "description": "The following information refers to the last published report from the previous-month sensor.\n\nPeak measurement evidence: Derived from meter readings.\n\nMonthly measurement completeness: Complete measurement data is available for all quarter-hours of the completed month.\n\nAuthoritative measurement evidence: Complete authoritative measurement evidence is not available for the entire completed month.\n\nThis information describes technical measurement quality. It does not confirm an actual grid operator bill."
+      },
+      "precision_monthly_peak_quality_power_estimated_incomplete": {
+        "title": "Monthly peak evidence",
+        "description": "The following information refers to the last published report from the previous-month sensor.\n\nPeak measurement evidence: Estimated from power readings.\n\nMonthly measurement completeness: Complete measurement evidence is not available for the completed month.\n\nAuthoritative measurement evidence: Complete authoritative measurement evidence is not available for the entire completed month.\n\nThis information describes technical measurement quality. It does not confirm an actual grid operator bill."
+      },
+      "precision_monthly_peak_quality_legacy_estimate_incomplete": {
+        "title": "Monthly peak evidence",
+        "description": "The following information refers to the last published report from the previous-month sensor.\n\nPeak measurement evidence: Carried over from an earlier estimation method.\n\nMonthly measurement completeness: Complete measurement evidence is not available for the completed month.\n\nAuthoritative measurement evidence: Complete authoritative measurement evidence is not available for the entire completed month.\n\nThis information describes technical measurement quality. It does not confirm an actual grid operator bill."
+      },
+      "precision_monthly_peak_quality_unavailable": {
+        "title": "Monthly peak quality information unavailable",
+        "description": "No usable information about monthly peak evidence and completeness is available in the last published report from the previous-month sensor."
+      },
+      "energy_forecast_status_initializing": {
+        "title": "Energy forecast is initializing",
+        "description": "The sensor has not published an energy forecast diagnostic report yet.\n\nThe status does not indicate how accurate the forecast is."
+      },
+      "energy_forecast_status_ready": {
+        "title": "Energy forecast diagnostics ready",
+        "description": "The last published report has the data required by the enabled features.\n\nThe status does not indicate how accurate the forecast is."
+      },
+      "energy_forecast_status_incomplete_data": {
+        "title": "Energy forecast data incomplete",
+        "description": "The last published report lacks usable data for at least one enabled feature.\n\nThe status does not indicate how accurate the forecast is."
+      },
+      "energy_forecast_status_unavailable": {
+        "title": "Energy forecast status unavailable",
+        "description": "No usable published energy forecast status is available.\n\nThe status does not indicate how accurate the forecast is."
+      },
+      "pv_forecast_status_disabled": {
+        "title": "PV forecast disabled",
+        "description": "In the last published report, the PV forecast is disabled.\n\nThe status does not indicate how accurate the forecast is."
+      },
+      "pv_forecast_status_unconfigured": {
+        "title": "PV forecast not configured",
+        "description": "The PV forecast is enabled, but no forecast source is selected.\n\nThe status does not indicate how accurate the forecast is."
+      },
+      "pv_forecast_status_valid": {
+        "title": "PV forecast data available",
+        "description": "Usable PV forecast data is available in the last published report.\n\nThe status does not indicate how accurate the forecast is."
+      },
+      "pv_forecast_status_unavailable_or_stale": {
+        "title": "PV forecast data unavailable or stale",
+        "description": "In the last published report, the PV forecast data is unavailable or too old.\n\nThe status does not indicate how accurate the forecast is."
+      },
+      "pv_forecast_status_unavailable": {
+        "title": "PV forecast status unavailable",
+        "description": "No usable published PV forecast status is available.\n\nThe status does not indicate how accurate the forecast is."
+      },
+      "battery_diagnostics_status_disabled": {
+        "title": "Battery diagnostics disabled",
+        "description": "In the last published report, battery diagnostics are disabled.\n\nThe status confirms neither available discharge energy nor authorization to control the battery."
+      },
+      "battery_diagnostics_status_valid": {
+        "title": "Battery data available",
+        "description": "Usable battery data is available in the last published report.\n\nThe status confirms neither available discharge energy nor authorization to control the battery."
+      },
+      "battery_diagnostics_status_invalid_data": {
+        "title": "Battery data invalid or unavailable",
+        "description": "In the last published report, battery data is missing or invalid.\n\nThe status confirms neither available discharge energy nor authorization to control the battery."
+      },
+      "battery_diagnostics_status_unavailable": {
+        "title": "Battery diagnostics status unavailable",
+        "description": "No usable published battery diagnostics status is available.\n\nThe status confirms neither available discharge energy nor authorization to control the battery."
+      },
+      "precision_historical_quality_counter_complete": {
+        "title": "Derived from meter readings",
+        "description": "Latest completed quarter-hour included in the published measurement data.\n\nStart: {start} (UTC).\n\nThe published energy value comes from meter readings for the evaluated period.\n\nThis information refers to the published historical grid import measurement data. It does not confirm complete coverage of all 900 seconds."
+      },
+      "precision_historical_quality_power_estimated": {
+        "title": "Estimated from power readings",
+        "description": "Latest completed quarter-hour included in the published measurement data.\n\nStart: {start} (UTC).\n\nThe published energy value is an estimate for the evaluated period.\n\nThis information refers to the published historical grid import measurement data. It does not confirm complete coverage of all 900 seconds."
+      },
+      "precision_historical_quality_partial": {
+        "title": "Partly covered",
+        "description": "Latest completed quarter-hour included in the published measurement data.\n\nStart: {start} (UTC).\n\nNo historical energy value is available for this period in the published measurement data.\n\nThis information refers to the published historical grid import measurement data. It does not confirm complete coverage of all 900 seconds."
+      },
+      "precision_historical_quality_unallocated": {
+        "title": "Meter change not assigned",
+        "description": "Latest completed quarter-hour included in the published measurement data.\n\nStart: {start} (UTC).\n\nA meter change has not yet been fully assigned to the interval. No historical energy value is available for this period in the published measurement data.\n\nThis information refers to the published historical grid import measurement data. It does not confirm complete coverage of all 900 seconds."
+      },
+      "precision_historical_quality_unknown": {
+        "title": "Quality unknown",
+        "description": "Latest completed quarter-hour included in the published measurement data.\n\nStart: {start} (UTC).\n\nNo historical energy value is available for this period in the published measurement data.\n\nThis information refers to the published historical grid import measurement data. It does not confirm complete coverage of all 900 seconds."
+      },
+      "precision_historical_quality_period_unavailable": {
+        "title": "Historical period unavailable",
+        "description": "No usable start time for the completed quarter-hour is available in the published historical measurement data."
+      },
+      "precision_historical_quality_unavailable": {
+        "title": "Historical measurement data unusable",
+        "description": "No interpretable combination of period, measurement quality and energy availability is available for historical Precision grid import measurement."
+      },
+      "precision_observation_available": {
+        "title": "Precision measurement observation cutoff",
+        "description": "Evaluated up to: {observed_until} (UTC).\n\nThis timestamp marks the time boundary of the published observation period for grid import measurement. Measurement gaps may exist within this period.\n\nIt represents neither the last physical measurement nor the publication time. It does not indicate current data freshness."
+      },
+      "precision_observation_unavailable": {
+        "title": "Time reference unavailable",
+        "description": "No usable observation cutoff timestamp is available for the last published Precision grid import measurement data."
+      },
+      "precision_coverage_available": {
+        "title": "Meter reading coverage in the published measurement data",
+        "description": "Meter readings cover {covered} of {observed} seconds in the published observation period.\n\nThe durations are rounded down to whole seconds. The quarter-hour may still be in progress. These values refer exclusively to grid import measurement."
+      },
+      "precision_coverage_unavailable": {
+        "title": "No coverage information available",
+        "description": "No usable coverage information is available for Precision grid import measurement. This view is based on the last published measurement data."
+      },
+      "precision_quality_counter_complete": {
+        "title": "Observed period covered by meter readings",
+        "description": "Precision grid import measurement. Meter readings cover the entire observed period. The quarter-hour may still be in progress. This view is based on the last published measurement data."
+      },
+      "precision_quality_power_estimated": {
+        "title": "Estimated from power readings",
+        "description": "Precision grid import measurement. Energy was estimated from power readings for the observed period. This view is based on the last published measurement data."
+      },
+      "precision_quality_partial": {
+        "title": "Period partly covered",
+        "description": "Precision grid import measurement. Part of the observed period is covered. Some measurement intervals remain missing. This view is based on the last published measurement data."
+      },
+      "precision_quality_unallocated": {
+        "title": "Meter change not yet assigned",
+        "description": "Precision grid import measurement. A meter change cannot yet be fully assigned to an individual interval. This view is based on the last published measurement data."
+      },
+      "precision_quality_unknown": {
+        "title": "Measurement quality unknown",
+        "description": "Precision grid import measurement. The published measurement data does not support a reliable quality classification. This view is based on the last published measurement data."
+      },
+      "precision_quality_invalid": {
+        "title": "Precision measurement data currently unusable",
+        "description": "Precision grid import measurement. The available Precision measurement result cannot be used. This view is based on the last published measurement data."
+      },
+      "precision_quality_unavailable": {
+        "title": "No quality information available",
+        "description": "No interpretable quality information is available for Precision grid import measurement. This view is based on the last published measurement data."
+      },
+      "diagnosis_initializing": {
+        "title": "Checking measurement data.",
+        "description": "No result is available yet."
+      },
+      "diagnosis_valid": {
+        "title": "Grid measurements are valid.",
+        "description": "The grid measurements passed the latest validation."
+      },
+      "diagnosis_invalid": {
+        "title": "Grid measurements cannot be used.",
+        "description": "Flux could not reliably use the grid measurements at the latest check. No further explanation is available for this result."
+      },
+      "diagnosis_unavailable": {
+        "title": "Measurement diagnostics unavailable.",
+        "description": "No diagnostic result is available right now."
+      },
+      "diagnosis_unknown": {
+        "title": "Measurement diagnostics status unknown.",
+        "description": "Flux cannot interpret the reported status."
+      },
+      "diagnosis_stale": {
+        "title": "Grid measurements cannot be used.",
+        "description": "The grid power reading is not up to date. Check whether the grid power sensor is reporting current readings in Home Assistant."
+      },
+      "diagnosis_waiting": {
+        "title": "Grid measurements cannot be used.",
+        "description": "Flux is waiting for the next quarter hour it can measure in full."
+      },
+      "diagnosis_counter_decrease": {
+        "title": "Grid measurements cannot be used.",
+        "description": "Flux detected a decrease in the grid import meter reading. The affected quarter hour cannot be assessed reliably."
+      },
+      "diagnosis_interrupted": {
+        "title": "Grid measurements cannot be used.",
+        "description": "Quarter-hour measurement was interrupted or the meter reading decreased."
+      },
+      "grid_tariff": {
+        "title": "Grid tariff preview",
+        "description": "Preview only. Enter a regional switch only with a published source or in draft simulation. Technical grid limit is set under Optimization.",
+        "data": {
+          "enabled": "Enable tariff preview",
+          "rulebook": "Country / tariff rules",
+          "area": "Grid area",
+          "connection": "Connection type",
+          "price_source": "Price source and status",
+          "timed_work": "Meter data support time-band settlement",
+          "regular_from": "Regional billing switch (YYYY-MM-DD)",
+          "work": "Standard work price (ct/kWh)",
+          "snap": "SNAP work price (ct/kWh)",
+          "winap": "WiNAP work price (ct/kWh)",
+          "work_transition": "Transition standard work price (ct/kWh)",
+          "snap_transition": "Transition SNAP price (ct/kWh)",
+          "winap_transition": "Transition WiNAP price (ct/kWh)",
+          "work_interruptible": "Interruptible work price (ct/kWh)",
+          "demand": "Demand price, first tier (EUR/kW/month)",
+          "demand_above_10": "Demand price above 10 kW (EUR/kW/month)",
+          "demand_transition": "Transition demand price (EUR/kW/month)",
+          "demand_interruptible": "Interruptible demand price (EUR/kW/month)",
+          "flat": "Flat charge (EUR/point/month)",
+          "export": "Export credit (ct/kWh)",
+          "level": "Grid level",
+          "agreed_kw": "Contracted import power (kW)",
+          "valid_from": "Effective from (YYYY-MM-DD)",
+          "valid_to": "Effective until, exclusive (YYYY-MM-DD)",
+          "source": "Source reference",
+          "legal_basis": "Published legal reference",
+          "vat_percent": "Tax rate (%)",
+          "tax_included": "Entered prices include VAT",
+          "peak_history": "Connection and historical peak evidence (JSON)",
+          "peak_shaving": "Prefer lower technical peaks",
+          "optimize": "Use these prices in advisory planning",
+          "grid_limit_kw": "Technical grid limit (kW)",
+          "comparison_peak_kw": "Comparison peak for cost preview (kW)",
+          "flexible_kw": "Contracted flexible import power (kW)",
+          "small_unmetered_kw": "Maximum import power of unmetered small connection (kW)"
+        }
+      },
+      "mobile_notifications": {
+        "title": "Mobile recommendations",
+        "description": "Mobile delivery is disabled in this release candidate. Saved settings do not send notifications. Status: {status}",
+        "data": {
+          "enabled": "Enable mobile recommendations",
+          "recipient": "Registered Companion device",
+          "devices": "Devices",
+          "categories": "Device categories",
+          "private": "Hide household details on the lock screen",
+          "language": "Notification language",
+          "interval": "Minimum interval (minutes)",
+          "maximum": "Maximum attempts per period",
+          "period": "Rate-limit period (minutes)",
+          "lifetime": "Recommendation lifetime (seconds)",
+          "quiet_start": "Quiet hours start (HH:MM)",
+          "quiet_end": "Quiet hours end (HH:MM)",
+          "minimum_savings": "Minimum verified savings (EUR)"
+        }
+      },
+      "device_management": {
+        "title": "Device management",
+        "menu_options": {
+          "add": "Add device",
+          "edit": "Edit device",
+          "remove": "Remove device",
+          "license_usage": "License usage",
+          "back_to_main": "Back to settings"
+        }
+      },
+      "energy_system": {
+        "title": "Energy system & storage",
+        "menu_options": {
+          "pv": "Solar PV",
+          "pv_forecast": "PV forecast",
+          "battery": "Battery storage",
+          "pv_forecast_status": "PV forecast status",
+          "battery_diagnostics_status": "Battery diagnostics status",
+          "back_to_main": "Back to settings"
+        }
+      },
+      "planning_options": {
+        "title": "Planning & optimization",
+        "menu_options": {
+          "optimization": "Optimization strategy",
+          "monthly_forecast_quality": "Monthly peak forecast quality",
+          "energy_forecast_status": "Energy forecast status",
+          "back_to_main": "Back to settings"
+        }
+      },
+      "tariff_options": {
+        "title": "Tariffs & costs",
+        "menu_options": {
+          "tariffs": "Electricity tariffs",
+          "grid_tariff": "Grid tariff preview",
+          "back_to_main": "Back to settings"
+        }
+      },
+      "measurement_diagnostics": {
+        "title": "Measurement & diagnostics",
+        "menu_options": {
+          "diagnosis": "Measurement diagnostics",
+          "current_measurement_quality": "Current measurement quality",
+          "history_and_coverage": "History and coverage",
+          "meters": "Energy meters",
+          "precision": "Precision measurement",
+          "back_to_main": "Back to settings"
+        }
+      },
+      "general_settings": {
+        "title": "General settings",
+        "menu_options": {
+          "guided_grid": "Guided sensor setup",
+          "interface_mode": "Switch configuration mode",
+          "back_to_main": "Back to settings"
+        }
+      },
+      "current_measurement_quality": {
+        "title": "Current measurement quality",
+        "menu_options": {
+          "precision_quality": "Precision measurement quality",
+          "precision_observation": "Observation cutoff",
+          "precision_budget_quality": "Remaining budget quality",
+          "back_to_diagnostics": "Back to diagnostics"
+        }
+      },
+      "history_and_coverage": {
+        "title": "History and coverage",
+        "menu_options": {
+          "precision_coverage": "Meter reading coverage",
+          "precision_historical_quality": "Historical measurement quality",
+          "precision_monthly_coverage": "Measurement coverage · current month",
+          "precision_previous_monthly_coverage": "Measurement coverage · previous month",
+          "precision_monthly_peak_quality": "Monthly peak quality",
+          "back_to_diagnostics": "Back to diagnostics"
+        }
+      },
+      "license_usage_available": {
+        "title": "License usage",
+        "description": "Community: {used} of {limit} confirmed consumers. Free places: {free}. Over the limit: {over}."
+      },
+      "license_usage_full": {
+        "title": "License usage",
+        "description": "Community: {used} of {limit} confirmed consumers. Free places: {free}. Over the limit: {over}. New consumers are blocked."
+      },
+      "license_usage_unresolved": {
+        "title": "License usage",
+        "description": "Community: {used} of {limit} consumer slots occupied. Free places are unknown. Over the limit: {over}. Check the device assignments and whether the restored configuration matches the license inventory records."
+      },
+      "options_saved": {
+        "title": "Settings saved",
+        "description": "Continue to return to the settings."
+      },
+      "device_details": {
+        "title": "Choose device",
+        "data": {
+          "name": "Device name",
+          "device_type": "Device type",
+          "category": "Device category"
+        }
+      },
+      "device_measurement": {
+        "title": "Measurement and planning",
+        "data": {
+          "power_sensor": "Power sensor (W)",
+          "watts": "Power (W)",
+          "minutes": "Duration (minutes)",
+          "action": "Next step"
+        }
+      },
+      "device_advanced": {
+        "title": "Advanced settings",
+        "data": {
+          "priority": "Priority (1 = highest)",
+          "source": "Device source",
+          "max_age_s": "Maximum measurement age (seconds)",
+          "availability_sensor": "Availability binary sensor (optional, on = available)",
+          "status_sensor": "Status sensor (optional)",
+          "status_values": "Allowed status values (optional)",
+          "idle_status_values": "Status values that mean idle (optional)",
+          "mode_sensor": "Operating mode entity (optional)",
+          "mode_values": "Allowed operating modes (optional)",
+          "control_entity": "Existing switch to check (optional, read-only)",
+          "feedback_sensor": "Switch feedback sensor (optional, on/off)",
+          "temperature_sensor": "Water temperature sensor",
+          "target_temperature": "Target temperature (°C)",
+          "summer_watts": "Summer: power (W)",
+          "summer_minutes": "Summer: runtime (minutes)",
+          "winter_watts": "Winter: power (W)",
+          "winter_minutes": "Winter: runtime (minutes)",
+          "action": "Next step",
+          "clear_fields": "Clear selected fields"
+        }
+      },
+      "review_device": {
+        "title": "Review and save",
+        "description": "{name}: {power}, {watts} W, {minutes} min. Confirmed consumers: {used}/{limit}. Free places: {free}. A question mark means capacity is unknown.",
+        "data": {
+          "action": "Next step",
+          "identity": "Consumer identity"
+        }
+      },
+      "license_inventory_setup": {
+        "title": "Confirm the initial license inventory",
+        "description": "The initial inventory found {entries} Flux entries with {profiles} profiles. Compare these figures with the installation’s complete inventory before confirming. During recovery, verify and restore the existing inventory evidence.",
+        "data": {
+          "confirm_inventory": "I have checked the complete initial inventory"
+        }
+      }
+    },
+    "error": {
+      "invalid_profile": "Invalid profile or duplicate name",
+      "invalid_import_resolution": "Enter a finite counter step greater than zero.",
+      "same_energy_meter": "Select a different entity for export.",
+      "missing_forecast_entry": "Forecast.Solar entry ID required",
+      "missing_battery_sensor": "Select battery sensors",
+      "invalid_tariff": "Invalid tariff settings",
+      "grid_in_use": "This grid sensor is already assigned to another Flux entry.",
+      "sensor_required": "Select a sensor.",
+      "invalid_sensor": "The sensor is unavailable or has an incompatible value, unit, or class.",
+      "sensor_role_conflict": "Use a separate sensor for this role.",
+      "confirm_grid_sign": "Confirm the meter assignments and grid power sign.",
+      "confirm_pv_roles": "Confirm the selected sensor roles.",
+      "confirm_battery_sign": "Confirm the battery sensors and sign convention.",
+      "invalid_capacity": "Enter the battery capacity between 0.1 and 500 kWh.",
+      "unsupported_device_profile": "This profile format is unsupported.",
+      "invalid_device_source": "Select a supported device source.",
+      "invalid_device_timeout": "Enter an age limit from 10 to 3600 seconds.",
+      "invalid_device_entity": "Select a compatible entity from the chosen integration.",
+      "missing_device_power": "Select a power sensor in watts.",
+      "missing_device_feedback": "Select both an existing switch and its feedback sensor.",
+      "invalid_device_values": "Check the value lists and select the corresponding sensors.",
+      "invalid_device_power": "The entity must report power in watts.",
+      "invalid_device_feedback": "The switch and its feedback sensor must belong to the same Home Assistant device.",
+      "invalid_planning_horizon": "Enter a whole number from 1 to 48 hours.",
+      "invalid_precision_cutover": "Enter a UTC quarter boundary in ISO 8601 format.",
+      "precision_requires_display": "Enable the precision displays as the shared data source.",
+      "invalid_grid_tariff": "Check price values, validity dates, source, historical evidence and the time zone (Europe/Vienna for Austria).",
+      "mobile_recipient_unavailable": "Select an available Companion device registered to an active administrator.",
+      "invalid_mobile_policy": "Check the device selection, intervals and quiet hours.",
+      "options_changed": "Settings changed in another dialog. Reopen this step.",
+      "quota_unresolved": "The license inventory is unresolved. Check the device assignments and inventory records.",
+      "quota_limit_reached": "This installation has reached its consumer limit.",
+      "identity_confirmation_required": "Confirm a new consumer or select its existing identity.",
+      "identity_conflict": "The selected identity conflicts with the confirmed device binding.",
+      "transaction_unconfirmed": "The save could not be durably confirmed. Check the license inventory before retrying."
+    }
+  },
+  "exceptions": {
+    "legacy_cost_recovery_websocket_required": {
+      "message": "Use the authenticated WebSocket command flux_energy_manager/confirm_legacy_cost_baseline for legacy cost recovery."
+    }
+  }
+}

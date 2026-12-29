@@ -1,0 +1,949 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Flux Energy Manager einrichten",
+        "menu_options": {
+          "guided_grid": "Einfache Einrichtung",
+          "expert_setup": "Experteneinrichtung"
+        }
+      },
+      "expert_setup": {
+        "title": "Energiesensoren verbinden",
+        "description": "Wähle die Datenquellen. Es werden keine Geräte gesteuert.",
+        "data": {
+          "grid": "Netzleistung (W, Bezug positiv)",
+          "energy": "Kumulierter Netzbezugszähler (kWh)",
+          "export_energy": "Kumulierter Einspeisezähler (kWh, optional)",
+          "forecast": "Laufende Viertelstundenprognose (kW)",
+          "target": "Netzleistungsziel (kW)"
+        }
+      },
+      "guided_grid": {
+        "title": "Netz und Zähler",
+        "description": "Schritt 1 von 3. Prüfe alle Vorschläge. Bei Bezug muss die Netzleistung positiv, bei Einspeisung negativ sein. Vergleiche die Messwerte in beiden Betriebszuständen vor der Bestätigung.",
+        "data": {
+          "grid": "Netzleistung (W)",
+          "energy": "Netzbezugszähler (kWh)",
+          "export_energy": "Einspeisezähler (kWh, optional)",
+          "confirm_grid": "Ich bestätige die Zählerzuordnung und das Vorzeichen der Netzleistung"
+        }
+      },
+      "guided_pv": {
+        "title": "PV und Hausverbrauch",
+        "description": "Schritt 2 von 3. Aktiviere diese Option, wenn du eine PV-Anlage hast. Bestätige geänderte Sensorzuordnungen vor dem Speichern.",
+        "data": {
+          "pv_enabled": "PV-Messwerte verwenden",
+          "pv_power_entity": "PV-Erzeugung (W)",
+          "house_power_entity": "Hausverbrauch (W, optional)",
+          "confirm_pv": "Ich bestätige die ausgewählten PV- und Verbrauchssensoren"
+        }
+      },
+      "guided_battery": {
+        "title": "Batteriespeicher",
+        "description": "Schritt 3 von 3. Optional. Gib bei Aktivierung die Batteriekapazität ein und prüfe, welches Vorzeichen beim Laden angezeigt wird. Sende das Formular ab, um die Einrichtung zu speichern.",
+        "data": {
+          "battery_enabled": "Batteriemesswerte verwenden",
+          "battery_soc_entity": "Batterieladestand (%)",
+          "battery_power_entity": "Batterieleistung (W)",
+          "battery_capacity_kwh": "Batteriekapazität (kWh)",
+          "battery_positive_is_charging": "Positive Batterieleistung bedeutet Laden",
+          "confirm_battery": "Ich bestätige die Batteriesensoren und das Vorzeichen"
+        }
+      }
+    },
+    "error": {
+      "same_energy_meter": "Wähle eine andere Entität für die Einspeisung.",
+      "grid_in_use": "Dieser Netzleistungssensor ist bereits einem anderen Flux-Eintrag zugeordnet.",
+      "sensor_required": "Wähle einen Sensor aus.",
+      "invalid_sensor": "Der Sensor ist nicht verfügbar oder meldet einen unpassenden Wert, eine unpassende Einheit oder Klasse.",
+      "sensor_role_conflict": "Wähle für diese Aufgabe einen separaten Sensor.",
+      "confirm_grid_sign": "Bestätige die Zählerzuordnung und das Vorzeichen der Netzleistung.",
+      "confirm_pv_roles": "Bestätige die ausgewählten Sensorzuordnungen.",
+      "confirm_battery_sign": "Bestätige die Batteriesensoren und das Vorzeichen.",
+      "invalid_capacity": "Gib eine Batteriekapazität zwischen 0,1 und 500 kWh ein."
+    },
+    "abort": {
+      "already_configured": "Bereits eingerichtet"
+    }
+  },
+  "selector": {
+    "device_type": {
+      "options": {
+        "generic": "Allgemeiner Verbraucher",
+        "washer": "Waschmaschine",
+        "dryer": "Trockner",
+        "dishwasher": "Geschirrspüler",
+        "boiler": "Boiler"
+      }
+    },
+    "interface_mode": {
+      "options": {
+        "simple": "Einfach",
+        "expert": "Experte"
+      }
+    },
+    "device_source": {
+      "options": {
+        "ha_entity": "Home-Assistant-Entitäten",
+        "modbus_tcp": "Modbus TCP",
+        "modbus_rtu": "Modbus RTU",
+        "mqtt": "MQTT"
+      }
+    },
+    "optimization_strategy": {
+      "options": {
+        "balanced": "Ausgewogen",
+        "pv_priority": "Netzbezug minimieren",
+        "peak_priority": "Monatsspitze begrenzen"
+      }
+    },
+    "planning_backend": {
+      "options": {
+        "heuristic": "Standard (Heuristik)",
+        "milp": "Mathematisch (MILP, experimentell und gesperrt)"
+      }
+    },
+    "grid_rulebook": {
+      "options": {
+        "manual": "Manueller Tarif",
+        "austria_2027": "Österreich 2027"
+      }
+    },
+    "grid_connection": {
+      "options": {
+        "metered": "Leistungsgemessen",
+        "legacy_unmetered": "Bisher pauschal verrechnet",
+        "small_metered": "Gemessener Kleinstanschluss",
+        "small_unmetered": "Ungemessener Kleinstanschluss",
+        "interruptible": "Bisher unterbrechbar"
+      }
+    },
+    "grid_price_source": {
+      "options": {
+        "legacy": "Bestehende individuelle Preise",
+        "manual": "Manuelle Preise",
+        "draft": "Entwurfssimulation",
+        "published": "Kundgemachte Quelle mit Rechtsgrundlage"
+      }
+    },
+    "mobile_language": {
+      "options": {
+        "de": "Deutsch",
+        "en": "Englisch"
+      }
+    },
+    "device_category": {
+      "options": {
+        "household": "Haushaltsgeräte",
+        "heating": "Heizung",
+        "climate": "Klimatisierung",
+        "hot_water": "Warmwasseraufbereitung",
+        "electromobility": "Elektromobilität",
+        "pool": "Pooltechnik",
+        "other": "Sonstige Verbraucher"
+      }
+    },
+    "profile_review_action": {
+      "options": {
+        "save": "Speichern",
+        "back": "Zurück"
+      }
+    },
+    "profile_draft_action": {
+      "options": {
+        "continue": "Weiter",
+        "back": "Zurück"
+      }
+    },
+    "profile_identity": {
+      "options": {
+        "new": "Neuen Verbraucher bestätigen"
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "data_quality": {
+        "state": {
+          "initializing": "Messung wird vorbereitet",
+          "valid": "Messdaten gültig",
+          "invalid_data": "Messdaten derzeit nicht verwendbar"
+        },
+        "state_attributes": {
+          "quarter_measurement": {
+            "name": "Messverfahren",
+            "state": {
+              "conservative_upper_envelope": "Konservative Schätzung"
+            }
+          },
+          "import_counter_resolution_status": {
+            "name": "Zählerauflösung",
+            "state": {
+              "configured": "Auflösung hinterlegt",
+              "unknown": "Auflösung unbekannt"
+            }
+          }
+        }
+      },
+      "precision_export": {
+        "name": "Flux Viertelstunde Netzeinspeisung"
+      },
+      "precision_last_completed": {
+        "name": "Flux letzte abgeschlossene Viertelstunde Netzbezug"
+      }
+    }
+  },
+  "options": {
+    "abort": {
+      "device_missing": "Dieses Geräteprofil wurde bereits entfernt.",
+      "grid_in_use": "Dieser Netzleistungssensor ist bereits einem anderen Flux-Eintrag zugeordnet.",
+      "options_changed": "Die Einstellungen wurden in einem anderen Dialog geändert. Öffne diesen Schritt erneut.",
+      "invalid_mobile_policy": "Geräteauswahl, Zeitintervalle und Ruhezeit prüfen.",
+      "invalid_grid_tariff": "Preise, Gültigkeitsdaten, Quelle, historische Nachweise und Zeitzone prüfen (Europe/Vienna für Österreich).",
+      "quota_unresolved": "Der Lizenzbestand ist ungeklärt. Prüfe die Gerätezuordnungen und Bestandsnachweise."
+    },
+    "step": {
+      "init": {
+        "title": "Geräteverwaltung",
+        "menu_options": {
+          "device_management": "Geräteverwaltung",
+          "energy_system": "Energiesystem & Speicher",
+          "planning_options": "Planung & Optimierung",
+          "tariff_options": "Stromtarife & Kosten",
+          "measurement_diagnostics": "Messung & Diagnose",
+          "mobile_notifications": "Mobile Empfehlungen",
+          "general_settings": "Grundeinstellungen"
+        }
+      },
+      "add": {
+        "title": "Gerät hinzufügen",
+        "data": {
+          "name": "Gerätename",
+          "watts": "Leistung (W)",
+          "minutes": "Laufzeit (Minuten)",
+          "priority": "Priorität (1 = höchste)",
+          "power_sensor": "Leistungssensor (W)",
+          "status_sensor": "Statussensor (optional)",
+          "category": "Gerätekategorie",
+          "device_type": "Gerätetyp",
+          "temperature_sensor": "Warmwasser-Temperatursensor",
+          "mode_sensor": "Entität für die Betriebsart (optional)",
+          "target_temperature": "Zieltemperatur (°C)",
+          "summer_watts": "Sommer: Leistung (W)",
+          "summer_minutes": "Sommer: Laufzeit (Minuten)",
+          "winter_watts": "Winter: Leistung (W)",
+          "winter_minutes": "Winter: Laufzeit (Minuten)",
+          "source": "Gerätequelle",
+          "availability_sensor": "Verfügbarkeits-Binärsensor (optional, an = verfügbar)",
+          "max_age_s": "Maximales Messwertalter (Sekunden)",
+          "status_values": "Erlaubte Statuswerte (optional)",
+          "idle_status_values": "Statuswerte für ein inaktives Gerät (optional)",
+          "mode_values": "Erlaubte Betriebsarten (optional)",
+          "control_entity": "Vorhandener Schalter zur Prüfung (optional, nur lesend)",
+          "feedback_sensor": "Schaltrückmelde-Sensor (optional, an/aus)"
+        },
+        "data_description": {
+          "source": "Wähle Entitäten aus der bereits eingerichteten Home-Assistant-Integration. Flux liest nur ihre Zustände. MQTT-Werte benötigen das Attribut device_sample mit Gerätezeitstempel und passendem Wert.",
+          "status_values": "Gib die exakten Sensorwerte durch Kommas getrennt ein.",
+          "idle_status_values": "Gib die exakten Werte für inaktiv durch Kommas getrennt ein. Bei einem generischen Gerät mit Statussensor ist dies für eine Empfehlung bei Inaktivität erforderlich.",
+          "mode_values": "Gib die exakten Betriebsarten durch Kommas getrennt ein.",
+          "control_entity": "Wähle Schalter und unabhängige Rückmeldung desselben Home-Assistant-Geräts. Flux sendet keinen Befehl."
+        }
+      },
+      "edit_profile": {
+        "title": "Gerät bearbeiten",
+        "data": {
+          "name": "Gerätename",
+          "watts": "Leistung (W)",
+          "minutes": "Laufzeit (Minuten)",
+          "priority": "Priorität (1 = höchste)",
+          "power_sensor": "Leistungssensor (W)",
+          "status_sensor": "Statussensor (optional)",
+          "category": "Gerätekategorie",
+          "device_type": "Gerätetyp",
+          "temperature_sensor": "Warmwasser-Temperatursensor",
+          "mode_sensor": "Entität für die Betriebsart (optional)",
+          "target_temperature": "Zieltemperatur (°C)",
+          "summer_watts": "Sommer: Leistung (W)",
+          "summer_minutes": "Sommer: Laufzeit (Minuten)",
+          "winter_watts": "Winter: Leistung (W)",
+          "winter_minutes": "Winter: Laufzeit (Minuten)",
+          "source": "Gerätequelle",
+          "availability_sensor": "Verfügbarkeits-Binärsensor (optional, an = verfügbar)",
+          "max_age_s": "Maximales Messwertalter (Sekunden)",
+          "status_values": "Erlaubte Statuswerte (optional)",
+          "idle_status_values": "Statuswerte für ein inaktives Gerät (optional)",
+          "mode_values": "Erlaubte Betriebsarten (optional)",
+          "control_entity": "Vorhandener Schalter zur Prüfung (optional, nur lesend)",
+          "feedback_sensor": "Schaltrückmelde-Sensor (optional, an/aus)"
+        },
+        "data_description": {
+          "source": "Wähle Entitäten aus der bereits eingerichteten Home-Assistant-Integration. Flux liest nur ihre Zustände. MQTT-Werte benötigen das Attribut device_sample mit Gerätezeitstempel und passendem Wert.",
+          "status_values": "Gib die exakten Sensorwerte durch Kommas getrennt ein.",
+          "idle_status_values": "Gib die exakten Werte für inaktiv durch Kommas getrennt ein. Bei einem generischen Gerät mit Statussensor ist dies für eine Empfehlung bei Inaktivität erforderlich.",
+          "mode_values": "Gib die exakten Betriebsarten durch Kommas getrennt ein.",
+          "control_entity": "Wähle Schalter und unabhängige Rückmeldung desselben Home-Assistant-Geräts. Flux sendet keinen Befehl."
+        }
+      },
+      "edit": {
+        "title": "Gerät auswählen",
+        "data": {
+          "device": "Gerät"
+        }
+      },
+      "remove": {
+        "title": "Gerät entfernen",
+        "data": {
+          "device": "Gerät"
+        }
+      },
+      "pv": {
+        "title": "Photovoltaikanlage",
+        "data": {
+          "pv_enabled": "Photovoltaik aktivieren",
+          "pv_power_entity": "PV-Leistungssensor (W)",
+          "house_power_entity": "Hausverbrauchssensor (W)"
+        }
+      },
+      "pv_forecast": {
+        "title": "PV-Prognose",
+        "data": {
+          "forecast_enabled": "Forecast.Solar aktivieren",
+          "forecast_config_entry": "Forecast.Solar-Konfigurationseintrag-ID"
+        }
+      },
+      "battery": {
+        "title": "Batteriespeicher",
+        "data": {
+          "battery_enabled": "Batteriespeicher aktivieren",
+          "battery_soc_entity": "Batterieladestand (%)",
+          "battery_power_entity": "Batterieleistung mit Vorzeichen (W)",
+          "battery_capacity_kwh": "Batteriekapazität (kWh)",
+          "battery_reserve_pct": "Planungsreserve (%)",
+          "battery_positive_is_charging": "Positiver Wert bedeutet Laden"
+        }
+      },
+      "precision": {
+        "title": "Präzisionsmessung",
+        "data": {
+          "precision_display": "Präzisionsmessung anzeigen",
+          "precision_planning": "Präzisionsmessung für die Planung verwenden",
+          "precision_cost_cutover": "Kosten-Übergabezeitpunkt (UTC, optional)",
+          "precision_demand_eur_per_kw": "Leistungsentgelt (EUR/kW je Monat, optional)"
+        },
+        "data_description": {
+          "precision_display": "Schaltet die Viertelstunden- und Monatsanzeigen auf validierte Präzisionsdaten um. Standardmäßig aus. Planung und Freigaben verwenden weiterhin ihre bisherigen Daten.",
+          "precision_cost_cutover": "UTC-Viertelstundengrenze, zum Beispiel 2026-08-01T00:00:00Z. Die Vorschau wird parallel zu den bisherigen Kosten angezeigt.",
+          "precision_planning": "Standardmäßig aus. Ohne belegtes Budget bleiben Empfehlungen informativ und können im Portal nicht bestätigt werden.",
+          "precision_demand_eur_per_kw": "Die Vorschau berechnet das Entgelt für vollständig belegte, abgeschlossene Monate."
+        }
+      },
+      "optimization": {
+        "title": "Optimierungsstrategie",
+        "data": {
+          "optimization_strategy": "Optimierungsstrategie (zukünftige Planung)",
+          "optimization_reserve_w": "Sicherheitsreserve (W)",
+          "washer_power_entity": "Waschmaschinen-Leistungssensor (Programmerkennung, optional)",
+          "boiler_mode_entity": "Boiler-Betriebsartensensor (optional)",
+          "grid_limit_kw": "Viertelstunden-Netzgrenze (kW)",
+          "planning_horizon_hours": "Planungshorizont (Stunden)",
+          "planning_backend": "Planungsverfahren",
+          "approval_simulation": "Freigabesimulation für Administratoren aktivieren"
+        },
+        "data_description": {
+          "planning_backend": "MILP bleibt bis zur Prüfung des Solvers auf Home Assistant OS gesperrt. Der Standardplaner bleibt aktiv.",
+          "approval_simulation": "Öffnet eine authentifizierte Simulationsansicht. Bestätigungen können kein Gerät starten."
+        }
+      },
+      "tariffs": {
+        "title": "Stromtarife",
+        "data": {
+          "energy_ct": "Arbeitspreis (ct/kWh)",
+          "energy_fixed_month": "Energie-Grundgebühr (EUR/Monat)",
+          "grid_ct": "Netzentgelt (ct/kWh)",
+          "grid_summer_ct": "Reduziertes Sommer-Netzentgelt (ct/kWh)",
+          "grid_fixed_year": "Netz-Grundgebühr (EUR/Jahr)",
+          "meter_year": "Messentgelt (EUR/Jahr)",
+          "electricity_tax_ct": "Elektrizitätsabgabe (ct/kWh)",
+          "renewables_ct": "Erneuerbaren-Förderbeitrag (ct/kWh)",
+          "loss_contribution_ct": "Netzverlustentgelt (ct/kWh)",
+          "renewables_fixed_year": "Erneuerbaren-Pauschale (EUR/Jahr)",
+          "renewables_grid_fixed_year": "Erneuerbaren-Netzpauschale (EUR/Jahr)",
+          "export_ct": "Einspeisetarif (ct/kWh)",
+          "export_vat_factor": "USt-Faktor Einspeisung",
+          "export_fixed_month": "Einspeise-Grundgebühr (EUR/Monat)",
+          "export_fee_from": "Einspeisegebühr ab (JJJJ-MM-TT)",
+          "export_fee_month": "Einspeisegebühr (EUR/Monat)",
+          "vat_pct": "Umsatzsteuer (%)"
+        }
+      },
+      "meters": {
+        "title": "Energiezähler",
+        "description": "Wähle getrennte kumulierte kWh-Zähler. Die Netzleistung muss bei Bezug positiv und bei Einspeisung negativ sein.",
+        "data": {
+          "import_energy_entity": "Kumulierter Netzbezugszähler (kWh)",
+          "import_energy_resolution_kwh": "Schrittweite des gemeldeten Bezugszählers (kWh, optional)",
+          "export_energy_entity": "Kumulierter Einspeisezähler (kWh, optional)"
+        },
+        "data_description": {
+          "import_energy_resolution_kwh": "Gib die Schrittweite des gemeldeten Zählerstands ein, zum Beispiel 0,1 kWh, und prüfe sie bei einem Zählerwechsel. Bei unbekannter Schrittweite kann länger ausbleibender Zählerfortschritt die Startempfehlung sperren."
+        }
+      },
+      "guided_grid": {
+        "title": "Netz und Zähler",
+        "description": "Schritt 1 von 3. Prüfe alle Vorschläge. Bei Bezug muss die Netzleistung positiv, bei Einspeisung negativ sein. Vergleiche die Messwerte in beiden Betriebszuständen vor der Bestätigung.",
+        "data": {
+          "grid": "Netzleistung (W)",
+          "energy": "Netzbezugszähler (kWh)",
+          "export_energy": "Einspeisezähler (kWh, optional)",
+          "confirm_grid": "Ich bestätige die Zählerzuordnung und das Vorzeichen der Netzleistung"
+        }
+      },
+      "guided_pv": {
+        "title": "PV und Hausverbrauch",
+        "description": "Schritt 2 von 3. Aktiviere diese Option, wenn du eine PV-Anlage hast. Bestätige geänderte Sensorzuordnungen vor dem Speichern.",
+        "data": {
+          "pv_enabled": "PV-Messwerte verwenden",
+          "pv_power_entity": "PV-Erzeugung (W)",
+          "house_power_entity": "Hausverbrauch (W, optional)",
+          "confirm_pv": "Ich bestätige die ausgewählten PV- und Verbrauchssensoren"
+        }
+      },
+      "guided_battery": {
+        "title": "Batteriespeicher",
+        "description": "Schritt 3 von 3. Optional. Gib bei Aktivierung die Batteriekapazität ein und prüfe, welches Vorzeichen beim Laden angezeigt wird. Sende das Formular ab, um die Einrichtung zu speichern.",
+        "data": {
+          "battery_enabled": "Batteriemesswerte verwenden",
+          "battery_soc_entity": "Batterieladestand (%)",
+          "battery_power_entity": "Batterieleistung (W)",
+          "battery_capacity_kwh": "Batteriekapazität (kWh)",
+          "battery_positive_is_charging": "Positive Batterieleistung bedeutet Laden",
+          "confirm_battery": "Ich bestätige die Batteriesensoren und das Vorzeichen"
+        }
+      },
+      "interface_mode": {
+        "title": "Konfigurationsmodus",
+        "description": "Beim Wechsel bleiben deine Einstellungen erhalten. Öffne nach dem Speichern die Optionen erneut.",
+        "data": {
+          "interface_mode": "Modus"
+        }
+      },
+      "precision_monthly_coverage_available": {
+        "title": "Abdeckung der abgeschlossenen Viertelstunden",
+        "description": "Im zuletzt veröffentlichten Befund des Sensors für den aktuellen Monat wurden {measured} von {elapsed} bereits abgeschlossenen Viertelstunden gemessen.\n\nSchätzungen und künftige Viertelstunden zählen hierbei nicht als gemessene Intervalle."
+      },
+      "precision_monthly_coverage_no_completed_quarters": {
+        "title": "Noch keine abgeschlossene Viertelstunde",
+        "description": "Der veröffentlichte Befund enthält noch keine abgeschlossene Viertelstunde für diesen Monatszeitraum."
+      },
+      "precision_monthly_coverage_unavailable": {
+        "title": "Keine Monatsabdeckung verfügbar",
+        "description": "Für den zuletzt veröffentlichten Befund des aktuellen Monatssensors liegt keine verwendbare Abdeckungsinformation vor."
+      },
+      "precision_previous_monthly_coverage_available": {
+        "title": "Abdeckung des abgeschlossenen Monats",
+        "description": "Im zuletzt veröffentlichten Befund des Sensors für den vorherigen Monat wurden {measured} von {expected} erwarteten Viertelstunden gemessen.\n\nSchätzungen zählen hierbei nicht als gemessene Intervalle."
+      },
+      "precision_previous_monthly_coverage_unavailable": {
+        "title": "Keine historische Monatsabdeckung verfügbar",
+        "description": "Für den zuletzt veröffentlichten Befund des vorherigen Monatssensors liegt keine verwendbare Abdeckungsinformation vor."
+      },
+      "monthly_forecast_quality_internal_provisional": {
+        "title": "Vorläufige Monatsspitzenprognose",
+        "description": "Die Prognose basiert auf einer noch begrenzten historischen Datengrundlage.\n\nDiese Anzeige beschreibt den zuletzt veröffentlichten Prognosebefund. Eine Prognose ist keine garantierte Obergrenze und keine Freigabe zum Start eines Gerätes."
+      },
+      "monthly_forecast_quality_internal_estimated": {
+        "title": "Geschätzte Monatsspitzenprognose",
+        "description": "Die Prognose basiert auf historischen Messwerten zum Netzbezug.\n\nDiese Anzeige beschreibt den zuletzt veröffentlichten Prognosebefund. Eine Prognose ist keine garantierte Obergrenze und keine Freigabe zum Start eines Gerätes."
+      },
+      "monthly_forecast_quality_precision_provisional": {
+        "title": "Vorläufige Precision-Prognose",
+        "description": "Die Prognose verwendet historische Messwerte, die nach ihrer Messqualität ausgewählt werden. Die Datengrundlage ist noch begrenzt.\n\nDiese Anzeige beschreibt den zuletzt veröffentlichten Prognosebefund. Eine Prognose ist keine garantierte Obergrenze und keine Freigabe zum Start eines Gerätes."
+      },
+      "monthly_forecast_quality_precision_estimated": {
+        "title": "Geschätzte Precision-Prognose",
+        "description": "Die Prognose verwendet historische Messwerte, die nach ihrer Messqualität ausgewählt werden.\n\nDiese Anzeige beschreibt den zuletzt veröffentlichten Prognosebefund. Eine Prognose ist keine garantierte Obergrenze und keine Freigabe zum Start eines Gerätes."
+      },
+      "monthly_forecast_quality_unavailable": {
+        "title": "Keine verwendbare Prognose verfügbar",
+        "description": "Derzeit liegt kein verwendbarer veröffentlichter Prognosebefund vor.\n\nDiese Anzeige beschreibt den zuletzt veröffentlichten Prognosebefund. Eine Prognose ist keine garantierte Obergrenze und keine Freigabe zum Start eines Gerätes."
+      },
+      "precision_budget_quality_proven_as_of_clear": {
+        "title": "Qualität des Restbudgets",
+        "description": "Budgetqualität: Für den veröffentlichten Berechnungsstand liegt ein abgesichertes Restbudget vor.\n\nReservierungsstatus: Beim veröffentlichten Reservierungsstatus wurde keine Blockierung festgestellt.\n\nDiese Anzeige beschreibt den zuletzt veröffentlichten Befund. Sie bestätigt weder das aktuell verfügbare Budget noch eine Freigabe zum Start eines Gerätes."
+      },
+      "precision_budget_quality_heuristic_clear": {
+        "title": "Qualität des Restbudgets",
+        "description": "Budgetqualität: Das Restbudget beruht auf einer Schätzung. Eine abgesicherte Budgetinformation liegt nicht vor.\n\nReservierungsstatus: Beim veröffentlichten Reservierungsstatus wurde keine Blockierung festgestellt.\n\nDiese Anzeige beschreibt den zuletzt veröffentlichten Befund. Sie bestätigt weder das aktuell verfügbare Budget noch eine Freigabe zum Start eines Gerätes."
+      },
+      "precision_budget_quality_heuristic_unknown": {
+        "title": "Qualität des Restbudgets",
+        "description": "Budgetqualität: Das Restbudget beruht auf einer Schätzung. Eine abgesicherte Budgetinformation liegt nicht vor.\n\nReservierungsstatus: Der Reservierungsstatus konnte nicht verlässlich festgestellt werden.\n\nDiese Anzeige beschreibt den zuletzt veröffentlichten Befund. Sie bestätigt weder das aktuell verfügbare Budget noch eine Freigabe zum Start eines Gerätes."
+      },
+      "precision_budget_quality_blocked_blocked": {
+        "title": "Qualität des Restbudgets",
+        "description": "Budgetqualität: Aufgrund der veröffentlichten Reservierung steht keine verwendbare Restbudgetinformation zur Verfügung.\n\nReservierungsstatus: Der veröffentlichte Reservierungsstatus weist eine Blockierung aus.\n\nDiese Anzeige beschreibt den zuletzt veröffentlichten Befund. Sie bestätigt weder das aktuell verfügbare Budget noch eine Freigabe zum Start eines Gerätes."
+      },
+      "precision_budget_quality_unknown_clear": {
+        "title": "Qualität des Restbudgets",
+        "description": "Budgetqualität: Für den veröffentlichten Berechnungsstand liegt keine verwendbare Budgetinformation vor.\n\nReservierungsstatus: Beim veröffentlichten Reservierungsstatus wurde keine Blockierung festgestellt.\n\nDiese Anzeige beschreibt den zuletzt veröffentlichten Befund. Sie bestätigt weder das aktuell verfügbare Budget noch eine Freigabe zum Start eines Gerätes."
+      },
+      "precision_budget_quality_unknown_blocked": {
+        "title": "Qualität des Restbudgets",
+        "description": "Budgetqualität: Für den veröffentlichten Berechnungsstand liegt keine verwendbare Budgetinformation vor.\n\nReservierungsstatus: Der veröffentlichte Reservierungsstatus weist eine Blockierung aus.\n\nDiese Anzeige beschreibt den zuletzt veröffentlichten Befund. Sie bestätigt weder das aktuell verfügbare Budget noch eine Freigabe zum Start eines Gerätes."
+      },
+      "precision_budget_quality_unknown_unknown": {
+        "title": "Qualität des Restbudgets",
+        "description": "Budgetqualität: Für den veröffentlichten Berechnungsstand liegt keine verwendbare Budgetinformation vor.\n\nReservierungsstatus: Der Reservierungsstatus konnte nicht verlässlich festgestellt werden.\n\nDiese Anzeige beschreibt den zuletzt veröffentlichten Befund. Sie bestätigt weder das aktuell verfügbare Budget noch eine Freigabe zum Start eines Gerätes."
+      },
+      "precision_budget_quality_unavailable": {
+        "title": "Keine Budgetinformation verfügbar",
+        "description": "Es liegt keine verwendbare veröffentlichte Precision-Budgetinformation vor.\n\nDiese Anzeige beschreibt den zuletzt veröffentlichten Befund. Sie bestätigt weder das aktuell verfügbare Budget noch eine Freigabe zum Start eines Gerätes."
+      },
+      "precision_monthly_peak_quality_authoritative_incomplete": {
+        "title": "Herkunft der Monatsspitze",
+        "description": "Die folgenden Angaben beziehen sich auf den zuletzt veröffentlichten Befund des Sensors für den vorherigen Monat.\n\nHerkunft des Spitzenwerts: Aus Zählerwerten mit autoritativem Messnachweis ermittelt.\n\nVollständigkeit der Monatsmessung: Für den abgeschlossenen Monat liegt kein vollständiger Messnachweis vor.\n\nAutoritativer Messnachweis: Für den gesamten abgeschlossenen Monat liegt kein vollständiger autoritativer Messnachweis vor.\n\nDiese Angaben beschreiben die technische Messqualität. Sie bestätigen keine tatsächliche Abrechnung des Netzbetreibers."
+      },
+      "precision_monthly_peak_quality_authoritative_complete": {
+        "title": "Herkunft der Monatsspitze",
+        "description": "Die folgenden Angaben beziehen sich auf den zuletzt veröffentlichten Befund des Sensors für den vorherigen Monat.\n\nHerkunft des Spitzenwerts: Aus Zählerwerten mit autoritativem Messnachweis ermittelt.\n\nVollständigkeit der Monatsmessung: Für alle Viertelstunden des abgeschlossenen Monats liegen vollständige Messwerte vor.\n\nAutoritativer Messnachweis: Für den gesamten abgeschlossenen Monat liegt kein vollständiger autoritativer Messnachweis vor.\n\nDiese Angaben beschreiben die technische Messqualität. Sie bestätigen keine tatsächliche Abrechnung des Netzbetreibers."
+      },
+      "precision_monthly_peak_quality_authoritative_full_evidence": {
+        "title": "Herkunft der Monatsspitze",
+        "description": "Die folgenden Angaben beziehen sich auf den zuletzt veröffentlichten Befund des Sensors für den vorherigen Monat.\n\nHerkunft des Spitzenwerts: Aus Zählerwerten mit autoritativem Messnachweis ermittelt.\n\nVollständigkeit der Monatsmessung: Für alle Viertelstunden des abgeschlossenen Monats liegen vollständige Messwerte vor.\n\nAutoritativer Messnachweis: Für den gesamten abgeschlossenen Monat liegt ein autoritativer Messnachweis vor.\n\nDiese Angaben beschreiben die technische Messqualität. Sie bestätigen keine tatsächliche Abrechnung des Netzbetreibers."
+      },
+      "precision_monthly_peak_quality_counter_complete_incomplete": {
+        "title": "Herkunft der Monatsspitze",
+        "description": "Die folgenden Angaben beziehen sich auf den zuletzt veröffentlichten Befund des Sensors für den vorherigen Monat.\n\nHerkunft des Spitzenwerts: Aus Zählerwerten ermittelt.\n\nVollständigkeit der Monatsmessung: Für den abgeschlossenen Monat liegt kein vollständiger Messnachweis vor.\n\nAutoritativer Messnachweis: Für den gesamten abgeschlossenen Monat liegt kein vollständiger autoritativer Messnachweis vor.\n\nDiese Angaben beschreiben die technische Messqualität. Sie bestätigen keine tatsächliche Abrechnung des Netzbetreibers."
+      },
+      "precision_monthly_peak_quality_counter_complete_complete": {
+        "title": "Herkunft der Monatsspitze",
+        "description": "Die folgenden Angaben beziehen sich auf den zuletzt veröffentlichten Befund des Sensors für den vorherigen Monat.\n\nHerkunft des Spitzenwerts: Aus Zählerwerten ermittelt.\n\nVollständigkeit der Monatsmessung: Für alle Viertelstunden des abgeschlossenen Monats liegen vollständige Messwerte vor.\n\nAutoritativer Messnachweis: Für den gesamten abgeschlossenen Monat liegt kein vollständiger autoritativer Messnachweis vor.\n\nDiese Angaben beschreiben die technische Messqualität. Sie bestätigen keine tatsächliche Abrechnung des Netzbetreibers."
+      },
+      "precision_monthly_peak_quality_power_estimated_incomplete": {
+        "title": "Herkunft der Monatsspitze",
+        "description": "Die folgenden Angaben beziehen sich auf den zuletzt veröffentlichten Befund des Sensors für den vorherigen Monat.\n\nHerkunft des Spitzenwerts: Aus Leistungswerten geschätzt.\n\nVollständigkeit der Monatsmessung: Für den abgeschlossenen Monat liegt kein vollständiger Messnachweis vor.\n\nAutoritativer Messnachweis: Für den gesamten abgeschlossenen Monat liegt kein vollständiger autoritativer Messnachweis vor.\n\nDiese Angaben beschreiben die technische Messqualität. Sie bestätigen keine tatsächliche Abrechnung des Netzbetreibers."
+      },
+      "precision_monthly_peak_quality_legacy_estimate_incomplete": {
+        "title": "Herkunft der Monatsspitze",
+        "description": "Die folgenden Angaben beziehen sich auf den zuletzt veröffentlichten Befund des Sensors für den vorherigen Monat.\n\nHerkunft des Spitzenwerts: Aus einem früheren Schätzverfahren übernommen.\n\nVollständigkeit der Monatsmessung: Für den abgeschlossenen Monat liegt kein vollständiger Messnachweis vor.\n\nAutoritativer Messnachweis: Für den gesamten abgeschlossenen Monat liegt kein vollständiger autoritativer Messnachweis vor.\n\nDiese Angaben beschreiben die technische Messqualität. Sie bestätigen keine tatsächliche Abrechnung des Netzbetreibers."
+      },
+      "precision_monthly_peak_quality_unavailable": {
+        "title": "Keine Qualitätsinformation zur Monatsspitze verfügbar",
+        "description": "Für den zuletzt veröffentlichten Befund des vorherigen Monatssensors liegt keine verwendbare Information zur Herkunft und Vollständigkeit der Monatsspitze vor."
+      },
+      "energy_forecast_status_initializing": {
+        "title": "Energieprognose wird vorbereitet",
+        "description": "Der Sensor hat noch keinen Diagnosebefund zur Energieprognose veröffentlicht.\n\nDer Status sagt nichts darüber aus, wie genau die Prognose ist."
+      },
+      "energy_forecast_status_ready": {
+        "title": "Energieprognose-Diagnose bereit",
+        "description": "Im zuletzt veröffentlichten Befund liegen die für die aktivierten Funktionen benötigten Daten vor.\n\nDer Status sagt nichts darüber aus, wie genau die Prognose ist."
+      },
+      "energy_forecast_status_incomplete_data": {
+        "title": "Daten für die Energieprognose unvollständig",
+        "description": "Im zuletzt veröffentlichten Befund fehlen verwendbare Daten für mindestens eine aktivierte Funktion.\n\nDer Status sagt nichts darüber aus, wie genau die Prognose ist."
+      },
+      "energy_forecast_status_unavailable": {
+        "title": "Energieprognosestatus nicht verfügbar",
+        "description": "Es liegt kein verwendbarer veröffentlichter Status der Energieprognose vor.\n\nDer Status sagt nichts darüber aus, wie genau die Prognose ist."
+      },
+      "pv_forecast_status_disabled": {
+        "title": "PV-Prognose deaktiviert",
+        "description": "Im zuletzt veröffentlichten Befund ist die PV-Prognose deaktiviert.\n\nDer Status sagt nichts darüber aus, wie genau die Prognose ist."
+      },
+      "pv_forecast_status_unconfigured": {
+        "title": "PV-Prognose nicht eingerichtet",
+        "description": "Die PV-Prognose ist aktiviert, aber es ist keine Prognosequelle ausgewählt.\n\nDer Status sagt nichts darüber aus, wie genau die Prognose ist."
+      },
+      "pv_forecast_status_valid": {
+        "title": "PV-Prognosedaten verfügbar",
+        "description": "Im zuletzt veröffentlichten Befund liegen verwendbare PV-Prognosedaten vor.\n\nDer Status sagt nichts darüber aus, wie genau die Prognose ist."
+      },
+      "pv_forecast_status_unavailable_or_stale": {
+        "title": "PV-Prognosedaten fehlen oder sind veraltet",
+        "description": "Im zuletzt veröffentlichten Befund sind die PV-Prognosedaten nicht verfügbar oder zu alt.\n\nDer Status sagt nichts darüber aus, wie genau die Prognose ist."
+      },
+      "pv_forecast_status_unavailable": {
+        "title": "PV-Prognosestatus nicht verfügbar",
+        "description": "Es liegt kein verwendbarer veröffentlichter Status der PV-Prognose vor.\n\nDer Status sagt nichts darüber aus, wie genau die Prognose ist."
+      },
+      "battery_diagnostics_status_disabled": {
+        "title": "Batteriediagnose deaktiviert",
+        "description": "Im zuletzt veröffentlichten Befund ist die Batteriediagnose deaktiviert.\n\nDer Status bestätigt weder verfügbare Entladeenergie noch eine Freigabe zur Batteriesteuerung."
+      },
+      "battery_diagnostics_status_valid": {
+        "title": "Batteriedaten verfügbar",
+        "description": "Im zuletzt veröffentlichten Befund liegen verwendbare Batteriedaten vor.\n\nDer Status bestätigt weder verfügbare Entladeenergie noch eine Freigabe zur Batteriesteuerung."
+      },
+      "battery_diagnostics_status_invalid_data": {
+        "title": "Batteriedaten ungültig oder nicht verfügbar",
+        "description": "Im zuletzt veröffentlichten Befund fehlen verwendbare Batteriedaten oder die Daten sind ungültig.\n\nDer Status bestätigt weder verfügbare Entladeenergie noch eine Freigabe zur Batteriesteuerung."
+      },
+      "battery_diagnostics_status_unavailable": {
+        "title": "Batteriediagnosestatus nicht verfügbar",
+        "description": "Es liegt kein verwendbarer veröffentlichter Status der Batteriediagnose vor.\n\nDer Status bestätigt weder verfügbare Entladeenergie noch eine Freigabe zur Batteriesteuerung."
+      },
+      "precision_historical_quality_counter_complete": {
+        "title": "Aus Zählerwerten ermittelt",
+        "description": "Letzte im veröffentlichten Messstand enthaltene abgeschlossene Viertelstunde.\n\nBeginn: {start} (UTC).\n\nDer veröffentlichte Energiewert stammt aus Zählerwerten des ausgewerteten Zeitraums.\n\nDie Angabe bezieht sich auf den veröffentlichten historischen Messstand der Netzbezugsmessung. Sie bestätigt keine vollständige Erfassung aller 900 Sekunden."
+      },
+      "precision_historical_quality_power_estimated": {
+        "title": "Aus Leistungswerten geschätzt",
+        "description": "Letzte im veröffentlichten Messstand enthaltene abgeschlossene Viertelstunde.\n\nBeginn: {start} (UTC).\n\nDer veröffentlichte Energiewert ist eine Schätzung für den ausgewerteten Zeitraum.\n\nDie Angabe bezieht sich auf den veröffentlichten historischen Messstand der Netzbezugsmessung. Sie bestätigt keine vollständige Erfassung aller 900 Sekunden."
+      },
+      "precision_historical_quality_partial": {
+        "title": "Teilweise erfasst",
+        "description": "Letzte im veröffentlichten Messstand enthaltene abgeschlossene Viertelstunde.\n\nBeginn: {start} (UTC).\n\nFür diesen Zeitraum liegt im veröffentlichten Messstand kein historischer Energiewert vor.\n\nDie Angabe bezieht sich auf den veröffentlichten historischen Messstand der Netzbezugsmessung. Sie bestätigt keine vollständige Erfassung aller 900 Sekunden."
+      },
+      "precision_historical_quality_unallocated": {
+        "title": "Zählerdifferenz nicht zugeordnet",
+        "description": "Letzte im veröffentlichten Messstand enthaltene abgeschlossene Viertelstunde.\n\nBeginn: {start} (UTC).\n\nEine Zählerdifferenz wurde dem Intervall noch nicht vollständig zugeordnet. Im veröffentlichten Messstand liegt für diesen Zeitraum kein historischer Energiewert vor.\n\nDie Angabe bezieht sich auf den veröffentlichten historischen Messstand der Netzbezugsmessung. Sie bestätigt keine vollständige Erfassung aller 900 Sekunden."
+      },
+      "precision_historical_quality_unknown": {
+        "title": "Qualität unbekannt",
+        "description": "Letzte im veröffentlichten Messstand enthaltene abgeschlossene Viertelstunde.\n\nBeginn: {start} (UTC).\n\nFür diesen Zeitraum liegt im veröffentlichten Messstand kein historischer Energiewert vor.\n\nDie Angabe bezieht sich auf den veröffentlichten historischen Messstand der Netzbezugsmessung. Sie bestätigt keine vollständige Erfassung aller 900 Sekunden."
+      },
+      "precision_historical_quality_period_unavailable": {
+        "title": "Historischer Zeitraum nicht bestimmbar",
+        "description": "Für den veröffentlichten historischen Messstand liegt keine verwendbare Information zum Beginn der abgeschlossenen Viertelstunde vor."
+      },
+      "precision_historical_quality_unavailable": {
+        "title": "Historische Messdaten nicht verwendbar",
+        "description": "Für die historische Precision-Netzbezugsmessung liegt keine einordenbare Kombination aus Zeitraum, Messqualität und Energieverfügbarkeit vor."
+      },
+      "precision_observation_available": {
+        "title": "Beobachtungsstand der Precision-Messung",
+        "description": "Ausgewertet bis: {observed_until} (UTC).\n\nDieser Zeitpunkt bezeichnet die zeitliche Grenze des veröffentlichten Beobachtungszeitraums der Netzbezugsmessung. Innerhalb des Zeitraums können Messlücken bestehen.\n\nDie Angabe bezeichnet weder die letzte physische Messung noch den Veröffentlichungszeitpunkt. Sie erlaubt keine Aussage über die aktuelle Datenfrische."
+      },
+      "precision_observation_unavailable": {
+        "title": "Zeitbezug nicht bestimmbar",
+        "description": "Für den zuletzt veröffentlichten Precision-Messstand der Netzbezugsmessung liegt keine verwendbare Zeitinformation zum Beobachtungsende vor."
+      },
+      "precision_coverage_available": {
+        "title": "Zählerabdeckung im veröffentlichten Messstand",
+        "description": "Mit Zählerwerten erfasst: {covered} von {observed} Sekunden des veröffentlichten Beobachtungszeitraums.\n\nDie Zeitangaben sind auf volle Sekunden abgerundet. Die Viertelstunde kann noch laufen. Die Angaben beziehen sich ausschließlich auf die Netzbezugsmessung."
+      },
+      "precision_coverage_unavailable": {
+        "title": "Keine Abdeckungsinformation verfügbar",
+        "description": "Für die Precision-Netzbezugsmessung liegt keine verwendbare Abdeckungsinformation vor. Die Anzeige basiert auf dem zuletzt veröffentlichten Messstand."
+      },
+      "precision_quality_counter_complete": {
+        "title": "Beobachteter Zeitraum mit Zählerwerten erfasst",
+        "description": "Precision-Netzbezugsmessung. Der beobachtete Zeitraum ist vollständig durch Zählerwerte abgedeckt. Die Viertelstunde kann noch laufen. Die Anzeige basiert auf dem zuletzt veröffentlichten Messstand."
+      },
+      "precision_quality_power_estimated": {
+        "title": "Aus Leistungswerten geschätzt",
+        "description": "Precision-Netzbezugsmessung. Die Energiemenge wurde für den beobachteten Zeitraum aus Leistungswerten geschätzt. Die Anzeige basiert auf dem zuletzt veröffentlichten Messstand."
+      },
+      "precision_quality_partial": {
+        "title": "Zeitraum teilweise erfasst",
+        "description": "Precision-Netzbezugsmessung. Ein Teil des beobachteten Zeitraums ist erfasst. Fehlende Messabschnitte bleiben offen. Die Anzeige basiert auf dem zuletzt veröffentlichten Messstand."
+      },
+      "precision_quality_unallocated": {
+        "title": "Zählerdifferenz noch nicht zugeordnet",
+        "description": "Precision-Netzbezugsmessung. Eine Zählerdifferenz kann noch keinem einzelnen Intervall vollständig zugeordnet werden. Die Anzeige basiert auf dem zuletzt veröffentlichten Messstand."
+      },
+      "precision_quality_unknown": {
+        "title": "Messqualität unbekannt",
+        "description": "Precision-Netzbezugsmessung. Der veröffentlichte Messstand erlaubt keine belastbare Qualitätseinstufung. Die Anzeige basiert auf dem zuletzt veröffentlichten Messstand."
+      },
+      "precision_quality_invalid": {
+        "title": "Precision-Messdaten derzeit nicht verwendbar",
+        "description": "Precision-Netzbezugsmessung. Der vorliegende Precision-Befund kann nicht verwendet werden. Die Anzeige basiert auf dem zuletzt veröffentlichten Messstand."
+      },
+      "precision_quality_unavailable": {
+        "title": "Keine Qualitätsinformation verfügbar",
+        "description": "Für die Precision-Importmessung liegt keine einordenbare Qualitätsinformation vor. Die Anzeige basiert auf dem zuletzt veröffentlichten Messstand."
+      },
+      "diagnosis_initializing": {
+        "title": "Messdaten werden geprüft.",
+        "description": "Ein Prüfergebnis liegt noch nicht vor."
+      },
+      "diagnosis_valid": {
+        "title": "Netzmessdaten gültig.",
+        "description": "Die Netzmessdaten haben die letzte Prüfung bestanden."
+      },
+      "diagnosis_invalid": {
+        "title": "Netzmessdaten nicht verwendbar.",
+        "description": "Flux konnte die Netzmessdaten bei der letzten Prüfung nicht zuverlässig verwenden. Für dieses Prüfergebnis ist keine genauere Erklärung verfügbar."
+      },
+      "diagnosis_unavailable": {
+        "title": "Messdiagnose nicht verfügbar.",
+        "description": "Zurzeit ist kein Diagnoseergebnis verfügbar."
+      },
+      "diagnosis_unknown": {
+        "title": "Messdiagnosestatus unbekannt.",
+        "description": "Flux kann den vorliegenden Status nicht einordnen."
+      },
+      "diagnosis_stale": {
+        "title": "Netzmessdaten nicht verwendbar.",
+        "description": "Der Netzleistungswert ist nicht aktuell. Überprüfe in Home Assistant, ob der Netzleistungssensor aktuelle Werte meldet."
+      },
+      "diagnosis_waiting": {
+        "title": "Netzmessdaten nicht verwendbar.",
+        "description": "Flux wartet auf die nächste vollständig erfassbare Viertelstunde."
+      },
+      "diagnosis_counter_decrease": {
+        "title": "Netzmessdaten nicht verwendbar.",
+        "description": "Flux hat einen Rückgang des Netzbezugszählers erkannt. Die betroffene Viertelstunde kann nicht zuverlässig ausgewertet werden."
+      },
+      "diagnosis_interrupted": {
+        "title": "Netzmessdaten nicht verwendbar.",
+        "description": "Die Viertelstundenmessung ist unterbrochen oder der Zählerstand ist zurückgegangen."
+      },
+      "grid_tariff": {
+        "title": "Netztarif-Vorschau",
+        "description": "Nur Vorschau. Regionale Umstellung nur mit kundgemachter Quelle oder in der Entwurfssimulation angeben. Die technische Netzgrenze steht unter Optimierung.",
+        "data": {
+          "enabled": "Tarifvorschau aktivieren",
+          "rulebook": "Land / Tarifregelwerk",
+          "area": "Netzbereich",
+          "connection": "Anschlussart",
+          "price_source": "Preisquelle und Status",
+          "timed_work": "Messdaten erlauben zeitabhängige Abrechnung",
+          "regular_from": "Regionale Umstellung (JJJJ-MM-TT)",
+          "work": "Standard-Arbeitspreis (ct/kWh)",
+          "snap": "SNAP-Arbeitspreis (ct/kWh)",
+          "winap": "WiNAP-Arbeitspreis (ct/kWh)",
+          "work_transition": "Standard-Arbeitspreis im Übergang (ct/kWh)",
+          "snap_transition": "SNAP-Preis im Übergang (ct/kWh)",
+          "winap_transition": "WiNAP-Preis im Übergang (ct/kWh)",
+          "work_interruptible": "Arbeitspreis für unterbrechbare Anschlüsse (ct/kWh)",
+          "demand": "Leistungspreis, erste Stufe (EUR/kW/Monat)",
+          "demand_above_10": "Leistungspreis über 10 kW (EUR/kW/Monat)",
+          "demand_transition": "Leistungspreis im Übergang (EUR/kW/Monat)",
+          "demand_interruptible": "Leistungspreis für unterbrechbare Anschlüsse (EUR/kW/Monat)",
+          "flat": "Pauschale (EUR/Zählpunkt/Monat)",
+          "export": "Einspeisevergütung (ct/kWh)",
+          "level": "Netzebene",
+          "agreed_kw": "Vereinbarte Bezugsleistung (kW)",
+          "valid_from": "Gültig ab (JJJJ-MM-TT)",
+          "valid_to": "Gültig bis, exklusiv (JJJJ-MM-TT)",
+          "source": "Quellenangabe",
+          "legal_basis": "Kundgemachte Rechtsgrundlage",
+          "vat_percent": "Umsatzsteuersatz (%)",
+          "tax_included": "Eingegebene Preise enthalten Umsatzsteuer",
+          "peak_history": "Anschlussnachweis und historische Spitzen (JSON)",
+          "peak_shaving": "Niedrigere technische Spitzen bevorzugen",
+          "optimize": "Diese Preise für Planungsempfehlungen verwenden",
+          "grid_limit_kw": "Technische Netzleistungsgrenze (kW)",
+          "comparison_peak_kw": "Vergleichsspitze für Kostenvorschau (kW)",
+          "flexible_kw": "Vereinbarte flexible Bezugsleistung (kW)",
+          "small_unmetered_kw": "Maximale Bezugsleistung des ungemessenen Kleinstanschlusses (kW)"
+        }
+      },
+      "mobile_notifications": {
+        "title": "Mobile Empfehlungen",
+        "description": "Mobile Zustellung ist in diesem Release Candidate gesperrt. Gespeicherte Einstellungen lösen keinen Versand aus. Status: {status}",
+        "data": {
+          "enabled": "Mobile Empfehlungen aktivieren",
+          "recipient": "Registriertes Companion-Gerät",
+          "devices": "Geräte",
+          "categories": "Gerätekategorien",
+          "private": "Haushaltsdetails auf dem Sperrbildschirm ausblenden",
+          "language": "Sprache der Benachrichtigungen",
+          "interval": "Mindestintervall (Minuten)",
+          "maximum": "Maximale Übergabeversuche pro Zeitraum",
+          "period": "Zeitraum für das Versandlimit (Minuten)",
+          "lifetime": "Gültigkeit der Empfehlung (Sekunden)",
+          "quiet_start": "Beginn der Ruhezeit (HH:MM)",
+          "quiet_end": "Ende der Ruhezeit (HH:MM)",
+          "minimum_savings": "Nachgewiesene Mindesteinsparung (EUR)"
+        }
+      },
+      "device_management": {
+        "title": "Geräteverwaltung",
+        "menu_options": {
+          "add": "Gerät hinzufügen",
+          "edit": "Gerät bearbeiten",
+          "remove": "Gerät entfernen",
+          "license_usage": "Lizenzbelegung",
+          "back_to_main": "Zurück zu den Einstellungen"
+        }
+      },
+      "energy_system": {
+        "title": "Energiesystem & Speicher",
+        "menu_options": {
+          "pv": "Photovoltaikanlage",
+          "pv_forecast": "PV-Prognose",
+          "battery": "Batteriespeicher",
+          "pv_forecast_status": "Status der PV-Prognose",
+          "battery_diagnostics_status": "Status der Batteriediagnose",
+          "back_to_main": "Zurück zu den Einstellungen"
+        }
+      },
+      "planning_options": {
+        "title": "Planung & Optimierung",
+        "menu_options": {
+          "optimization": "Optimierungsstrategie",
+          "monthly_forecast_quality": "Qualität der Monatsspitzenprognose",
+          "energy_forecast_status": "Status der Energieprognose",
+          "back_to_main": "Zurück zu den Einstellungen"
+        }
+      },
+      "tariff_options": {
+        "title": "Stromtarife & Kosten",
+        "menu_options": {
+          "tariffs": "Stromtarife",
+          "grid_tariff": "Netztarif-Vorschau",
+          "back_to_main": "Zurück zu den Einstellungen"
+        }
+      },
+      "measurement_diagnostics": {
+        "title": "Messung & Diagnose",
+        "menu_options": {
+          "diagnosis": "Messdiagnose",
+          "current_measurement_quality": "Aktuelle Messqualität",
+          "history_and_coverage": "Historie und Abdeckung",
+          "meters": "Energiezähler",
+          "precision": "Präzisionsmessung",
+          "back_to_main": "Zurück zu den Einstellungen"
+        }
+      },
+      "general_settings": {
+        "title": "Grundeinstellungen",
+        "menu_options": {
+          "guided_grid": "Geführte Sensoreinrichtung",
+          "interface_mode": "Konfigurationsmodus wechseln",
+          "back_to_main": "Zurück zu den Einstellungen"
+        }
+      },
+      "current_measurement_quality": {
+        "title": "Aktuelle Messqualität",
+        "menu_options": {
+          "precision_quality": "Precision-Messqualität",
+          "precision_observation": "Beobachtungsstand",
+          "precision_budget_quality": "Qualität des Restbudgets",
+          "back_to_diagnostics": "Zurück zur Messdiagnose"
+        }
+      },
+      "history_and_coverage": {
+        "title": "Historie und Abdeckung",
+        "menu_options": {
+          "precision_coverage": "Zählerabdeckung",
+          "precision_historical_quality": "Historische Messqualität",
+          "precision_monthly_coverage": "Messabdeckung · aktueller Monat",
+          "precision_previous_monthly_coverage": "Messabdeckung · vorheriger Monat",
+          "precision_monthly_peak_quality": "Qualität der Monatsspitze",
+          "back_to_diagnostics": "Zurück zur Messdiagnose"
+        }
+      },
+      "license_usage_available": {
+        "title": "Lizenzbelegung",
+        "description": "Community: {used} von {limit} Verbrauchern bestätigt. Freie Plätze: {free}. Überhang: {over}."
+      },
+      "license_usage_full": {
+        "title": "Lizenzbelegung",
+        "description": "Community: {used} von {limit} Verbrauchern bestätigt. Freie Plätze: {free}. Überhang: {over}. Die Aufnahme neuer Verbraucher ist gesperrt."
+      },
+      "license_usage_unresolved": {
+        "title": "Lizenzbelegung",
+        "description": "Community: {used} von {limit} Verbrauchern belegt. Freie Plätze sind unbekannt. Überhang: {over}. Prüfe die Gerätezuordnungen und ob die wiederhergestellte Konfiguration zu den Lizenzbestandsnachweisen passt."
+      },
+      "options_saved": {
+        "title": "Einstellungen gespeichert",
+        "description": "Weiter führt zurück zu den Einstellungen."
+      },
+      "device_details": {
+        "title": "Gerät auswählen",
+        "data": {
+          "name": "Gerätename",
+          "device_type": "Gerätetyp",
+          "category": "Gerätekategorie"
+        }
+      },
+      "device_measurement": {
+        "title": "Messung und Planung",
+        "data": {
+          "power_sensor": "Leistungssensor (W)",
+          "watts": "Leistung (W)",
+          "minutes": "Laufzeit (Minuten)",
+          "action": "Nächster Schritt"
+        }
+      },
+      "device_advanced": {
+        "title": "Erweiterte Einstellungen",
+        "data": {
+          "priority": "Priorität (1 = höchste)",
+          "source": "Gerätequelle",
+          "max_age_s": "Maximales Messwertalter (Sekunden)",
+          "availability_sensor": "Verfügbarkeits-Binärsensor (optional, an = verfügbar)",
+          "status_sensor": "Statussensor (optional)",
+          "status_values": "Erlaubte Statuswerte (optional)",
+          "idle_status_values": "Statuswerte für ein inaktives Gerät (optional)",
+          "mode_sensor": "Entität für die Betriebsart (optional)",
+          "mode_values": "Erlaubte Betriebsarten (optional)",
+          "control_entity": "Vorhandener Schalter zur Prüfung (optional, nur lesend)",
+          "feedback_sensor": "Schaltrückmelde-Sensor (optional, an/aus)",
+          "temperature_sensor": "Warmwasser-Temperatursensor",
+          "target_temperature": "Zieltemperatur (°C)",
+          "summer_watts": "Sommer: Leistung (W)",
+          "summer_minutes": "Sommer: Laufzeit (Minuten)",
+          "winter_watts": "Winter: Leistung (W)",
+          "winter_minutes": "Winter: Laufzeit (Minuten)",
+          "action": "Nächster Schritt",
+          "clear_fields": "Ausgewählte Felder leeren"
+        }
+      },
+      "review_device": {
+        "title": "Prüfen und speichern",
+        "description": "{name}: {power}, {watts} W, {minutes} min. Bestätigte Verbraucher: {used}/{limit}. Freie Plätze: {free}. Ein Fragezeichen kennzeichnet eine ungeklärte Belegung.",
+        "data": {
+          "action": "Nächster Schritt",
+          "identity": "Verbraucheridentität"
+        }
+      },
+      "license_inventory_setup": {
+        "title": "Lizenzbestand erstmals bestätigen",
+        "description": "Für den Erstabgleich wurden {entries} Flux-Einträge mit {profiles} Profilen gefunden. Vergleiche diese Angaben mit dem vollständigen Bestand der Installation. Bestätige erst nach dem Abgleich. Bei einer Wiederherstellung müssen die vorhandenen Bestandsnachweise geprüft und wiederhergestellt werden.",
+        "data": {
+          "confirm_inventory": "Ich habe den vollständigen Ausgangsbestand abgeglichen"
+        }
+      }
+    },
+    "error": {
+      "invalid_profile": "Ungültiges Profil oder doppelter Name",
+      "invalid_import_resolution": "Gib eine endliche Schrittweite größer als null ein.",
+      "same_energy_meter": "Wähle eine andere Entität für die Einspeisung.",
+      "missing_forecast_entry": "Forecast.Solar-Eintrags-ID fehlt",
+      "missing_battery_sensor": "Bitte Batteriesensoren auswählen",
+      "invalid_tariff": "Ungültige Tarifeinstellungen",
+      "grid_in_use": "Dieser Netzleistungssensor ist bereits einem anderen Flux-Eintrag zugeordnet.",
+      "sensor_required": "Wähle einen Sensor aus.",
+      "invalid_sensor": "Der Sensor ist nicht verfügbar oder meldet einen unpassenden Wert, eine unpassende Einheit oder Klasse.",
+      "sensor_role_conflict": "Wähle für diese Aufgabe einen separaten Sensor.",
+      "confirm_grid_sign": "Bestätige die Zählerzuordnung und das Vorzeichen der Netzleistung.",
+      "confirm_pv_roles": "Bestätige die ausgewählten Sensorzuordnungen.",
+      "confirm_battery_sign": "Bestätige die Batteriesensoren und das Vorzeichen.",
+      "invalid_capacity": "Gib eine Batteriekapazität zwischen 0,1 und 500 kWh ein.",
+      "unsupported_device_profile": "Dieses Profilformat wird nicht unterstützt.",
+      "invalid_device_source": "Wähle eine unterstützte Gerätequelle.",
+      "invalid_device_timeout": "Gib eine Altersgrenze von 10 bis 3600 Sekunden ein.",
+      "invalid_device_entity": "Wähle eine passende Entität aus der gewählten Integration.",
+      "missing_device_power": "Wähle einen Leistungssensor in Watt.",
+      "missing_device_feedback": "Wähle einen vorhandenen Schalter und dessen Rückmelde-Sensor.",
+      "invalid_device_values": "Prüfe die Wertelisten und wähle die zugehörigen Sensoren.",
+      "invalid_device_power": "Die Entität muss Leistung in Watt melden.",
+      "invalid_device_feedback": "Schalter und Rückmelde-Sensor müssen zum selben Home-Assistant-Gerät gehören.",
+      "invalid_planning_horizon": "Gib eine ganze Zahl von 1 bis 48 Stunden ein.",
+      "invalid_precision_cutover": "Gib eine UTC-Viertelstundengrenze im ISO-8601-Format ein.",
+      "precision_requires_display": "Aktiviere auch die Präzisionsanzeigen als gemeinsame Datenquelle.",
+      "invalid_grid_tariff": "Preise, Gültigkeitsdaten, Quelle, historische Nachweise und Zeitzone prüfen (Europe/Vienna für Österreich).",
+      "mobile_recipient_unavailable": "Wähle ein verfügbares Companion-Gerät, das für einen aktiven Administrator registriert ist.",
+      "invalid_mobile_policy": "Geräteauswahl, Zeitintervalle und Ruhezeit prüfen.",
+      "options_changed": "Die Einstellungen wurden in einem anderen Dialog geändert. Öffne diesen Schritt erneut.",
+      "quota_unresolved": "Der Lizenzbestand ist ungeklärt. Prüfe die Gerätezuordnungen und Bestandsnachweise.",
+      "quota_limit_reached": "Diese Installation hat ihr Verbraucherlimit erreicht.",
+      "identity_confirmation_required": "Bestätige einen neuen Verbraucher oder wähle seine vorhandene Identität.",
+      "identity_conflict": "Die gewählte Identität widerspricht der bestätigten Gerätebindung.",
+      "transaction_unconfirmed": "Der Speichervorgang konnte nicht dauerhaft bestätigt werden. Prüfe den Lizenzbestand, bevor du den Vorgang wiederholst."
+    }
+  },
+  "exceptions": {
+    "legacy_cost_recovery_websocket_required": {
+      "message": "Verwende für die Legacy-Kostenwiederherstellung den authentifizierten WebSocket-Befehl flux_energy_manager/confirm_legacy_cost_baseline."
+    }
+  }
+}

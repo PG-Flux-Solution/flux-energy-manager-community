@@ -1,0 +1,11 @@
+{
+  "domain": "flux_energy_manager",
+  "name": "Flux Energy Manager Community",
+  "after_dependencies": ["frontend", "http", "websocket_api"],
+  "codeowners": ["@Hansi1989"],
+  "config_flow": true,
+  "documentation": "https://github.com/PG-Flux-Solution/flux-energy-manager-community",
+  "iot_class": "local_polling",
+  "issue_tracker": "https://github.com/PG-Flux-Solution/flux-energy-manager-community/issues",
+  "version": "1.0.0"
+}

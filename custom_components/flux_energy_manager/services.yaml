@@ -1,0 +1,14 @@
+confirm_cost_baseline:
+  name: Confirm a new cost baseline
+  description: Confirm fresh counter anchors while preserving existing managed bookings. For a missing legacy ledger, use the authenticated WebSocket command flux_energy_manager/confirm_legacy_cost_baseline.
+  fields:
+    entry_id:
+      name: Flux config entry ID
+      required: true
+      selector:
+        text:
+    confirmation:
+      name: Type preserve_cost_history
+      required: true
+      selector:
+        text:
