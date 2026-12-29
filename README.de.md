@@ -12,6 +12,7 @@ Smart Energy Management for Home Assistant
 ![Status: Community Edition](https://img.shields.io/badge/status-Community%20Edition-green)
 ![Home-Assistant-Custom-Integration](https://img.shields.io/badge/Home%20Assistant-custom%20integration-03A9F4?logo=homeassistant&logoColor=white)
 ![Sprachen: Englisch und Deutsch](https://img.shields.io/badge/languages-EN%20%7C%20DE-teal)
+[![hacs_badge](https://img.shields.io/badge/HACS-Custom-41BDF5.svg)](https://github.com/hacs/integration)
 
 Flux Energy Manager ist eine Home-Assistant-Custom-Integration von **PG Flux Solution**. Sie überwacht die Netzleistung im Viertelstundenraster, schätzt Stromkosten und schlägt anhand verfügbarer Messdaten geeignete Betriebszeiten vor.
 
@@ -24,7 +25,11 @@ Flux Energy Manager ist eine Home-Assistant-Custom-Integration von **PG Flux Sol
 
 ## Installation
 
-Das Release-ZIP in einer isolierten Home-Assistant-Instanz installieren. Die Integration setzt mindestens **2026.2.3** voraus. Ab **2026.3** kann ein Paket mit den neuen lokalen Icons diese anzeigen. [Installation, Upgrade und Restore](docs/de/INSTALLATION-1.4.3.md)
+**Über HACS (Custom Repository):** HACS → Integrationen → drei Punkte → *Custom repositories* →
+URL `https://github.com/PG-Flux-Solution/flux-energy-manager-community` → Kategorie *Integration* →
+nach „Flux Energy Manager“ suchen und installieren.
+
+**Manuelles ZIP:** Das Release-ZIP in einer isolierten Home-Assistant-Instanz installieren. Die Integration setzt mindestens **2026.2.3** voraus. Ab **2026.3** kann ein Paket mit den neuen lokalen Icons diese anzeigen. [Installation, Upgrade und Restore](docs/de/INSTALLATION-1.4.3.md)
 
 Das [optionale Dashboard-Beispiel](dashboards/branding-example.yaml) verwendet native Karten und eine lokale Logodatei. Vor dem Import beide Beispiel-Entity-IDs ersetzen. [Dashboard einrichten](docs/de/USAGE-1.4.3.md#optionales-flux-dashboard)
 
