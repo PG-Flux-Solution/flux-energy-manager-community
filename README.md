@@ -36,7 +36,7 @@ Measurements and recommendations are processed in Home Assistant. Optional exter
 
 **Development team:** Hans-Peter Plank & Kevin Guttmann – PG Flux Solution.
 
-No public license has been selected yet. Until a license is published, all rights are reserved.
+Released under the [MIT License](LICENSE). The PG Solution brand name and logo are not covered by the code license.
 
 [Report an issue](https://github.com/PG-Flux-Solution/flux-energy-manager-community/issues)
 
