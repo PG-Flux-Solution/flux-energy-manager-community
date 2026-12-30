@@ -7,9 +7,27 @@ from datetime import datetime, timedelta, timezone
 from math import isclose, isfinite
 
 MAX_SAMPLE_GAP_S = 60
-COUNTER_REPORT_GRACE_S = 120
+MAX_POWER_AGE_S = 90
+COUNTER_REPORT_GRACE_S = 300
 COUNTER_STEP_MARGIN = 2
 QUARTER = timedelta(minutes=15)
+# A short hiccup of the meter/inverter source must not lock the rest of a
+# quarter as invalid. The affected sample still reports invalid_data; the
+# quarter is flagged "degraded" and recovers on the next healthy sample.
+_SOFT_REASONS = (
+    "stale_grid_power",
+    "stale_import_counter",
+    "import_counter_not_reporting",
+    "nonfinite_value",
+)
+
+
+def _soft_reason(reason):
+    return (
+        reason in _SOFT_REASONS
+        or reason.startswith("missing_or_invalid_unit:")
+        or "could not convert" in reason
+    )
 
 
 def _quarter_start(at):
@@ -173,7 +191,7 @@ def _quarter_snapshot(data, states_get, entry, now):
             resolution = float(resolution)
             if not isfinite(resolution) or resolution <= 0:
                 raise ValueError("invalid_import_counter_resolution")
-        if not 0 <= power_age <= 60:
+        if not 0 <= power_age <= MAX_POWER_AGE_S:
             raise ValueError("stale_grid_power")
         start = _quarter_start(now)
         end = start + QUARTER
@@ -330,13 +348,19 @@ def _quarter_snapshot(data, states_get, entry, now):
             data[key] = record
         else:
             gap = (now - record["last_at"]).total_seconds()
+            hard_issue = (
+                issue is not None and not provisional
+                and issue not in ("stale_import_counter", "import_counter_not_reporting")
+            )
             if (
-                gap < 0 or gap > MAX_SAMPLE_GAP_S
-                or (issue is not None and not provisional)
+                gap < 0 or gap > QUARTER.total_seconds()
+                or hard_issue
                 or (counter_kwh > record["last_counter"] and counter_state.last_updated < start)
             ):
                 record["valid"] = False
             elif record["valid"]:
+                if gap > MAX_SAMPLE_GAP_S:
+                    record["degraded"] = True
                 # Upper-envelope approximation between observations. The
                 # import counter delta is also used; never add both together.
                 record["integrated_kwh"] += (
@@ -386,6 +410,7 @@ def _quarter_snapshot(data, states_get, entry, now):
             "quarter_source": "flux_internal",
             "quarter_estimated": True,
             "quarter_measurement": "conservative_upper_envelope",
+            "quarter_degraded": bool(record.get("degraded", False)),
         }
     except (KeyError, TypeError, ValueError, OverflowError) as exc:
         # A missing or malformed source sample must not be silently bridged
@@ -401,10 +426,16 @@ def _quarter_snapshot(data, states_get, entry, now):
                 # A bad sample at the boundary also invalidates the quarter
                 # being closed; a later good sample must not resurrect it.
                 reason = str(exc)
-                if reason != "import_counter_resolution_unknown" or not provisional:
+                boundary = record["start"] != current_start
+                if reason == "waiting_for_next_full_quarter":
+                    pass
+                elif reason == "import_counter_resolution_unknown" and provisional:
+                    pass
+                elif not boundary and _soft_reason(reason):
+                    record["degraded"] = True
+                else:
                     record["valid"] = False
-                    if reason != "waiting_for_next_full_quarter":
-                        record["power_sample_valid"] = False
+                    record["power_sample_valid"] = False
                     data.pop("flux_completed_quarter_" + entry.entry_id, None)
         return {"status": "invalid_data", "reason": str(exc),
                 "quarter_source": "flux_internal", **counter_diagnostics}

@@ -1,5 +1,10 @@
 # Changelog / Änderungen
 
+## v1.1.0 · Community Edition
+
+- Viertelstundenmessung an reale Quell-Kadenz angepasst: Leistungssensor bis 90 s alt, Importzähler-Bericht bis 300 s toleriert (vorher 60/120 s). / Quarter-hour measurement now tolerates the real source cadence (90 s power age, 300 s counter report grace).
+- Transiente Quell-Aussetzer (stale, unavailable, nicht-numerisch) sperren die Viertelstunde nicht mehr: der betroffene Sample meldet kurz `invalid_data`, danach wieder `valid`; Lücken werden mit der Oberhüllen-Schätzung überbrückt und über das Attribut `quarter_degraded` gekennzeichnet. Harte Fehler (Zähler-Reset, out-of-order, Grenzfehler) invalidieren weiterhin. / Transient source hiccups no longer lock the rest of the quarter; the quarter recovers and is flagged with `quarter_degraded`. Hard faults still invalidate.
+
 ## v1.0.0 · Erste öffentliche Community-Version / First public Community release
 
 - Einzelne Community-Edition mit bis zu zehn verwalteten logischen Verbrauchern; Pro und Business werden nicht mehr angeboten. / Single Community edition with up to ten managed logical consumers; Pro and Business are retired.

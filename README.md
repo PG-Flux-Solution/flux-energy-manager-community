@@ -8,7 +8,7 @@
 
 Smart Energy Management for Home Assistant
 
-![Version 1.0.1](https://img.shields.io/badge/version-1.0.0-blue)
+![Version 1.1.0](https://img.shields.io/badge/version-1.0.0-blue)
 ![Status: Community Edition](https://img.shields.io/badge/status-Community%20Edition-green)
 ![Home Assistant custom integration](https://img.shields.io/badge/Home%20Assistant-custom%20integration-03A9F4?logo=homeassistant&logoColor=white)
 ![Languages: English and German](https://img.shields.io/badge/languages-EN%20%7C%20DE-teal)
