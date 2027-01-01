@@ -750,7 +750,13 @@
           "lifetime": "Recommendation lifetime (seconds)",
           "quiet_start": "Quiet hours start (HH:MM)",
           "quiet_end": "Quiet hours end (HH:MM)",
-          "minimum_savings": "Minimum verified savings (EUR)"
+          "minimum_savings": "Minimum verified savings (EUR)",
+          "finished": "Notify when an appliance has finished",
+          "finished_recipients": "Additional recipients for the finished message"
+        },
+        "data_description": {
+          "finished": "Sends a push message as soon as the washer, dryer or dishwasher has finished its programme.",
+          "finished_recipients": "In addition to the companion device selected above, e.g. Claudia's phone. Leave empty to use only the selected device."
         }
       },
       "device_management": {

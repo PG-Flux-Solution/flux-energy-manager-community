@@ -236,13 +236,17 @@ async def async_setup_entry(hass, entry, async_add_entities):
     schedule._planning_views = schedules
     for view in schedules:
         view.coordinator = coordinator
-    washer = FluxWasherCycle(entry, hass=hass)
-    washer_id = registry.async_get_entity_id("sensor", "flux_energy_manager", washer.unique_id)
-    if washer_id is not None:
-        registered = registry.async_get(washer_id)
-        washer_id = washer_id if registered is not None and registered.config_entry_id == entry.entry_id else None
-    if washer.power_entity or washer_id:
-        extra.append(washer)
+    cycle_profiles = [p for p in profiles if p.get("device_type") in CYCLE_DEVICE_TYPES]
+    first_washer = next((p for p in cycle_profiles if p.get("device_type") == "washer"), None)
+    for cycle_profile in cycle_profiles:
+        unit = FluxWasherCycle(entry, hass=hass, profile=cycle_profile,
+                               legacy=cycle_profile is first_washer)
+        unit_id = registry.async_get_entity_id("sensor", "flux_energy_manager", unit.unique_id)
+        if unit_id is not None:
+            registered = registry.async_get(unit_id)
+            unit_id = unit_id if registered is not None and registered.config_entry_id == entry.entry_id else None
+        if unit.power_entity or unit_id:
+            extra.append(unit)
     async_add_entities(
         [FluxDiagnostic(entry), FluxQuarterMetric(entry, "energy"), FluxQuarterMetric(entry, "average"), FluxQuarterMetric(entry, "projection"), FluxQuarterMetric(entry, "remaining"), FluxMonthlyPeak(entry), FluxMonthlyMetric(entry, 'previous'), FluxMonthlyMetric(entry, 'next'), FluxEnergyForecast(entry), FluxTariff(entry), costs]
         + extra,
@@ -1529,21 +1533,53 @@ class FluxSchedule(FluxDiagnostic):
         self._attr_extra_state_attributes = attrs
 
 
+EVENT_PROGRAM_FINISHED = "flux_energy_manager_program_finished"
+CYCLE_DEVICE_TYPES = ("washer", "dryer", "dishwasher")
+CYCLE_ICONS = {"washer": "mdi:washing-machine", "dryer": "mdi:tumble-dryer", "dishwasher": "mdi:dishwasher"}
+
+
 class FluxWasherCycle(SensorEntity):
-    """Read-only washer cycle state, evaluated every 15 seconds."""
+    """Read-only cycle state for one appliance profile, evaluated every 15 seconds."""
 
     _attr_name = "Flux Waschmaschine Programmstatus"
     _attr_icon = "mdi:washing-machine"
 
-    def __init__(self, entry, *, hass=None):
-        self._attr_unique_id = entry.entry_id + "_washer_cycle"
-        self.power_entity, self._connection = self._select_source(entry, hass)
+    def __init__(self, entry, *, hass=None, profile=None, legacy=True):
+        self.entry = entry
+        self.profile = profile
+        self.legacy = legacy
+        if legacy:
+            self._attr_unique_id = entry.entry_id + "_washer_cycle"
+            self.power_entity, self._connection = self._select_source(entry, hass)
+        else:
+            self._attr_unique_id = entry.entry_id + "_cycle_" + profile["id"]
+            self._attr_name = "Flux " + str(profile.get("name", "Gerät")) + " Programmstatus"
+            self._attr_icon = CYCLE_ICONS.get(profile.get("device_type"), "mdi:power-cycle")
+            self.power_entity, self._connection = self._select_profile_source(profile, hass)
         self._attr_native_value = "Aus" if self.power_entity else "unconfigured"
         self._cycle = WasherCycle()
         self._attr_extra_state_attributes = {
             "power_sensor": self.power_entity,
             "control": "read_only",
         }
+
+    @staticmethod
+    def _select_profile_source(profile, hass):
+        connection = profile.get("connection")
+        active = connection if isinstance(connection, dict) else profile
+        entity = active.get("power_sensor")
+        source = active.get("source", "ha_entity")
+        if not isinstance(entity, str) or not entity.startswith("sensor."):
+            return None, None
+        if hass is not None:
+            registry = entity_registry.async_get(hass)
+            registered = registry.async_get(entity)
+            if not source_matches(registered, source):
+                return None, None
+            state = hass.states.get(entity)
+            if state is not None and not power_metadata_valid(state):
+                return None, None
+        return entity, connection
 
     @staticmethod
     def _select_source(entry, hass):
@@ -1600,10 +1636,22 @@ class FluxWasherCycle(SensorEntity):
             self._attr_native_value = "unconfigured"
             self._attr_extra_state_attributes = {"control": "read_only", "power_sensor": None}
             return
+        previous_value = self._attr_native_value
         self._cycle = update_cycle(self._cycle, power, now_s)
         self._attr_native_value = {
             "off": "Aus", "running": "Läuft", "finished": "Fertig"
         }[self._cycle.status]
+        if (previous_value == "Läuft" and self._attr_native_value == "Fertig"
+                and self.profile is not None and getattr(self, "hass", None) is not None):
+            self.hass.bus.async_fire(EVENT_PROGRAM_FINISHED, {
+                "entry_id": self.entry.entry_id,
+                "profile_id": self.profile.get("id"),
+                "name": self.profile.get("name"),
+                "device_type": self.profile.get("device_type"),
+                "started_at": self._cycle.started_s,
+                "finished_at": now_s,
+                "power_sensor": self.power_entity,
+            })
         self._attr_extra_state_attributes = {
             "power_sensor": self.power_entity,
             "power_w": power if power is not None else "unavailable",
@@ -1776,7 +1824,7 @@ class FluxEnergyForecast(SensorEntity):
                 "forecast_last_timestamp": forecast_data["last_timestamp"],
                 "forecast_preview": [
                     {"time": when.isoformat(), "watts": watts}
-                    for when, watts in forecast_data["points"][:8]
+                    for when, watts in forecast_data["points"][:48]
                 ],
             })
         self._attr_extra_state_attributes = attrs

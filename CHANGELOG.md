@@ -1,5 +1,11 @@
 # Changelog / Änderungen
 
+## v1.2.0 · Community Edition
+
+- Mehrempfänger für „Programm fertig“: zusätzliche Companion-Geräte (z. B. das Handy von Claudia) wählbar – auch für nicht-administrative Benutzer; standardmäßig nur das oben gewählte Gerät. / Multiple finished-notification recipients incl. non-admin users.
+- Benachrichtigung „Programm fertig“: Flux erkennt jetzt bei Waschmaschine, Trockner und Geschirrspüler das Programmende (Leistungs-Zyklus wie bisher bei der Waschmaschine) und schickt eine Push-Nachricht über die mobile-App. Neue Sensoren `Flux <Gerät> Programmstatus`; Option `finished` in den mobilen Empfehlungen (Standard: an). / Programme-finished notification for washer, dryer and dishwasher via the existing mobile-app delivery; new per-device `Flux <device> Programmstatus` sensors.
+- `sensor.flux_energieprognose`: `forecast_preview` enthält nicht mehr nur die ersten 8, sondern bis zu 48 Prognosepunkte (Forecast.Solar liefert ~22 Punkte bis morgen). Diagramme auf Basis des Vorschau-Attributs zeigen damit die vollständige Kurve statt nach 8 Punkten flach auszulaufen. / `forecast_preview` now carries up to 48 forecast points instead of the first 8, so dashboard charts render the full curve instead of flattening after the 8th point.
+
 ## v1.1.0 · Community Edition
 
 - Viertelstundenmessung an reale Quell-Kadenz angepasst: Leistungssensor bis 90 s alt, Importzähler-Bericht bis 300 s toleriert (vorher 60/120 s). / Quarter-hour measurement now tolerates the real source cadence (90 s power age, 300 s counter report grace).

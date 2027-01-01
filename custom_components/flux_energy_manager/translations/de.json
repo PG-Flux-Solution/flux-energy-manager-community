@@ -750,7 +750,13 @@
           "lifetime": "Gültigkeit der Empfehlung (Sekunden)",
           "quiet_start": "Beginn der Ruhezeit (HH:MM)",
           "quiet_end": "Ende der Ruhezeit (HH:MM)",
-          "minimum_savings": "Nachgewiesene Mindesteinsparung (EUR)"
+          "minimum_savings": "Nachgewiesene Mindesteinsparung (EUR)",
+          "finished": "Benachrichtigung, wenn ein Gerät fertig ist",
+          "finished_recipients": "Weitere Empfänger der Fertig-Meldung"
+        },
+        "data_description": {
+          "finished": "Sendet eine Push-Nachricht, sobald Waschmaschine, Trockner oder Geschirrspüler ihr Programm beendet haben.",
+          "finished_recipients": "Zusätzlich zum oben gewählten Companion-Gerät, z. B. das Handy von Claudia. Leer lassen = nur das gewählte Gerät."
         }
       },
       "device_management": {

@@ -1322,7 +1322,7 @@ class FluxOptionsFlow(GuidedSetup, config_entries.OptionsFlow):
     async def async_step_mobile_notifications(self, user_input=None):
         self._remember_options("mobile_notifications", user_input)
         from .approval_portal import KEY
-        from .mobile_notifications import recipient, recipients
+        from .mobile_notifications import recipient, recipient_any, recipients, recipients_any
 
         options = self.config_entry.options
         saved = options.get(MOBILE_OPTION)
@@ -1343,7 +1343,7 @@ class FluxOptionsFlow(GuidedSetup, config_entries.OptionsFlow):
                         raise OptionsConflict("options_changed")
                     current_settings = current.get(MOBILE_OPTION)
                     current_settings = current_settings if isinstance(current_settings, dict) else {}
-                    visible = {"recipient", "devices", "categories", "private", "language"}
+                    visible = {"recipient", "devices", "categories", "private", "language", "finished", "finished_recipients"}
                     if expert:
                         visible.update({"interval", "maximum", "period", "lifetime", "quiet_start",
                                         "quiet_end", "minimum_savings"})
@@ -1372,6 +1372,8 @@ class FluxOptionsFlow(GuidedSetup, config_entries.OptionsFlow):
 
         endpoints = await recipients(self.hass)
         known = {row["value"] for row in endpoints}
+        any_endpoints = await recipients_any(self.hass)
+        any_known = {row["value"] for row in any_endpoints}
         recipient_key = (vol.Optional("recipient", default=saved["recipient"])
                          if saved.get("recipient") in known else vol.Optional("recipient"))
         fields = {
@@ -1383,6 +1385,9 @@ class FluxOptionsFlow(GuidedSetup, config_entries.OptionsFlow):
                 select(list(MOBILE_TYPES), "device_type", multiple=True),
             vol.Required("private", default=saved.get("private", True)): bool,
             vol.Required("language", default=saved.get("language", "de")): select(["de", "en"], "mobile_language"),
+            vol.Required("finished", default=bool(saved.get("finished", True))): bool,
+            vol.Optional("finished_recipients", default=[key for key in saved.get("finished_recipients", []) if key in any_known]):
+                select(any_endpoints, multiple=True),
         }
         if expert:
             for key, default, low, high in (("interval", 30, 15, 1440), ("maximum", 4, 1, 12),

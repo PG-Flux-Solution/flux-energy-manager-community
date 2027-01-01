@@ -71,6 +71,33 @@ async def recipients(hass):
     return result
 
 
+async def recipient_any(hass, entry_id):
+    """Resolve a loaded mobile target for any active user (programme-finished pushes)."""
+    entry = hass.config_entries.async_get_entry(entry_id)
+    if entry is None or entry.domain != "mobile_app" or entry.state is not ConfigEntryState.LOADED:
+        return None
+    owner = entry.data.get("user_id")
+    if not owner:
+        return None
+    try:
+        user = await hass.auth.async_get_user(owner)
+    except (HomeAssistantError, OSError):
+        return None
+    if user is None or not user.is_active:
+        return None
+    service = _registered_service(hass, entry)
+    return (owner, service) if service is not None else None
+
+
+async def recipients_any(hass):
+    result = []
+    for entry in hass.config_entries.async_entries("mobile_app"):
+        endpoint = await recipient_any(hass, entry.entry_id)
+        if endpoint is not None:
+            result.append({"value": entry.entry_id, "label": f"{entry.title} ({endpoint[1]})"})
+    return result
+
+
 @dataclass(frozen=True)
 class Link:
     entry_id: str

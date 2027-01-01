@@ -50,6 +50,9 @@ async def async_setup_entry(hass, entry):
         from .approval_portal import async_attach
 
         await async_attach(hass, entry)
+    from .program_finished import async_setup_program_finished
+
+    async_setup_program_finished(hass)
     if entry.options.get("precision_display"):
         from .precision_display import async_enable_display
 
@@ -86,6 +89,11 @@ async def async_unload_entry(hass, entry):
     if unloaded and (history := hass.data.get(RUNTIME_KEY)) is not None:
         await history.unregister(entry.entry_id)
         hass.data.pop("flux_month_history_" + entry.entry_id, None)
+    if unloaded and not [e for e in hass.config_entries.async_entries("flux_energy_manager")
+                         if e.entry_id != entry.entry_id]:
+        from .program_finished import async_teardown_program_finished
+
+        async_teardown_program_finished(hass)
     return unloaded
 
 

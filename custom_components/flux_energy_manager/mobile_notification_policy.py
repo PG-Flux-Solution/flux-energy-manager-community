@@ -117,6 +117,29 @@ def reserve(attempts, now, endpoint, key, policy, *, previous_key=None):
     return (*recent, (now.astimezone(timezone.utc), endpoint, key)), None
 
 
+def build_finished_message(name: str, duration_s, *, private: bool, language: str) -> dict:
+    """Build the notification payload when an appliance programme has finished."""
+    german = language != "en"
+    if private:
+        message = ("Ein Gerät hat sein Programm beendet." if german
+                   else "An appliance has finished its programme.")
+    else:
+        lines = [f"{name} ist fertig" if german else f"{name} has finished"]
+        try:
+            minutes = int(round(float(duration_s) / 60)) if duration_s is not None else 0
+        except (TypeError, ValueError):
+            minutes = 0
+        if minutes > 0:
+            hours, mins = divmod(minutes, 60)
+            if hours:
+                lines.append(f"Laufzeit: {hours} h {mins} min" if german
+                             else f"Duration: {hours} h {mins} min")
+            else:
+                lines.append(f"Laufzeit: {mins} min" if german else f"Duration: {mins} min")
+        message = "\n".join(lines)
+    return {"title": "Flux · Programm fertig", "message": message}
+
+
 def payload(recommendation, advice, profile, expires, policy, zone):
     if not isinstance(recommendation, UUID):
         raise ValueError("invalid_recommendation_id")
